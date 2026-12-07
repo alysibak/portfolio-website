@@ -48,16 +48,6 @@ import { site } from "../lib/data";
     setTimeout(() => (btn.textContent = label), 1600);
   });
 
-  // "Seeking Winter 2027" goes stale once that term starts. Hide it rather
-  // than show an out-of-date claim; the content check also flags it at build.
-  function expire() {
-    const now = new Date();
-    document.querySelectorAll<HTMLElement>("[data-expires]").forEach((el) => {
-      if (now >= new Date(`${el.dataset.expires}-01T00:00:00`)) el.classList.add("hidden");
-    });
-  }
-  document.addEventListener("astro:page-load", expire);
-
   // My local time, refreshed every half minute.
   function localTime() {
     const local = document.querySelector<HTMLElement>("[data-local-time]");

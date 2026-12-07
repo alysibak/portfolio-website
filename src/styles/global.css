@@ -308,15 +308,10 @@ button.shell-kbd {
   animation-delay: 0.25s;
 }
 
-/* Experience: commits pop in oldest first; the open term breathes. */
+/* Experience: commits pop in oldest first. */
 .graph-dot {
   animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
   animation-delay: calc(var(--i, 0) * 90ms);
-}
-
-.degree-want {
-  background: repeating-linear-gradient(45deg, rgb(var(--amber) / 0.2) 0 4px, transparent 4px 8px);
-  animation: breathe 2.4s ease-in-out infinite;
 }
 
 /* Console: a sheet from the bottom on phones, a lift on larger screens. */
@@ -339,7 +334,6 @@ button.shell-kbd {
   .flow.is-live .flow-node,
   .bug-chart .bug-bar,
   .graph-dot,
-  .degree-want,
   .console-backdrop,
   .console-panel {
     animation: none !important;
@@ -367,10 +361,6 @@ button.shell-kbd {
 @keyframes pop {
   from { transform: translateX(-50%) scale(0.2); opacity: 0; }
   to { transform: translateX(-50%) scale(1); opacity: 1; }
-}
-
-@keyframes breathe {
-  50% { opacity: 0.55; }
 }
 
 @keyframes fade-in {

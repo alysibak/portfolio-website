@@ -187,7 +187,7 @@ function longListing(path: string): string {
 /** `cat .plan`, the old finger(1) status file: what I'm doing now. */
 function plan(): string {
   const now = timeline.filter((t) => t.current).map((t) => `${t.role.toLowerCase()}, ${t.org}`);
-  return [`Plan:`, `  ${site.availability.toLowerCase()}.`, ...now.map((n) => `  now: ${n}.`), `  reach me: ${site.email}`].join("\n");
+  return [`Plan:`, ...now.map((n) => `  now: ${n}.`), `  reach me: ${site.email}`].join("\n");
 }
 
 /** `diff a b`: two projects' stacks, shared lines unmarked. */
@@ -673,7 +673,7 @@ export function executeCommand(
         return {
           lines,
           state: { history: newHistory },
-          mailto: `mailto:${site.email}?subject=${encodeURIComponent("Winter 2027 co-op")}`,
+          mailto: `mailto:${site.email}?subject=${encodeURIComponent("Hello from your portfolio")}`,
         };
       } else {
         lines.push({

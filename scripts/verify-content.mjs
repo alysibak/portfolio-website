@@ -239,16 +239,7 @@ for (const p of principles) {
   }
 }
 
-// 13. Availability names a term. Once that term has started, the line is
-//     stale: update site.availability and site.seeking before deploying.
-if (new Date() >= new Date(`${site.seeking.start}-01T00:00:00`)) {
-  fail(
-    "availability",
-    `site.availability ("${site.availability}") refers to a term starting ${site.seeking.start}, which has begun. Update it.`
-  );
-}
-
-// 14. security.txt must not expire (RFC 9116 says under a year out) and must
+// 13. security.txt must not expire (RFC 9116 says under a year out) and must
 //     name the same contact as the site.
 const securityTxt = readFileSync(new URL("../public/.well-known/security.txt", import.meta.url), "utf-8");
 const expires = new Date(securityTxt.match(/^Expires:\s*(.+)$/m)?.[1] ?? "");
@@ -260,7 +251,7 @@ if (!securityTxt.includes(`mailto:${site.email}`)) {
   fail("security-txt", `security.txt Contact should be mailto:${site.email}.`);
 }
 
-// 15. The security headers must let the browser reach each live site, or the
+// 14. The security headers must let the browser reach each live site, or the
 //     status dots and \`ping\` silently fail.
 const vercelConfig = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf-8"));
 const csp =
@@ -272,14 +263,13 @@ for (const p of projects) {
   }
 }
 
-// 16. The npx business card (cli/card.mjs) says the same things as the site.
+// 15. The npx business card (cli/card.mjs) says the same things as the site.
 const cardSource = readFileSync(new URL("../cli/card.mjs", import.meta.url), "utf-8");
 for (const [label, value] of [
   ["email", site.email],
   ["site URL", site.url],
   ["GitHub", site.github],
   ["LinkedIn", site.linkedin],
-  ["availability", site.availability],
   ["role line", site.roleLine],
 ]) {
   if (!cardSource.includes(value)) {

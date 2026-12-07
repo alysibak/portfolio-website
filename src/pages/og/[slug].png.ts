@@ -184,10 +184,6 @@ function card(c: OgCard, shot: string | null): Node {
         },
         [
           el("div", {}, new URL(site.url).host),
-          el("div", { alignItems: "center", gap: 12, color: colors.accent }, [
-            el("div", { width: 12, height: 12, borderRadius: 6, background: colors.good }),
-            site.availability,
-          ]),
         ]
       ),
     ]

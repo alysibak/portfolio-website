@@ -6,7 +6,6 @@ const card = {
   name: "Aly Sibak",
   line: "I build and debug production systems",
   school: "Fourth-year Computer Science co-op, University of Guelph",
-  status: "Seeking Winter 2027 co-op, January–April",
   links: [
     ["web", "https://alysibak.vercel.app"],
     ["github", "https://github.com/alysibak"],
@@ -20,7 +19,6 @@ const paint = (code) => (s) => (useColor ? `\x1b[${code}m${s}\x1b[0m` : s);
 const bold = paint("1");
 const dim = paint("2");
 const blue = paint("34");
-const green = paint("32");
 
 const lines = [
   bold(card.name),
@@ -28,8 +26,6 @@ const lines = [
   dim(card.school),
   "",
   ...card.links.map(([label, value]) => `${dim(label.padEnd(9))}${blue(value)}`),
-  "",
-  `${green("●")} ${card.status}`,
 ];
 
 const visible = (s) => s.replace(/\x1b\[[0-9;]*m/g, "");

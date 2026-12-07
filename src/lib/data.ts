@@ -134,11 +134,8 @@ export const site = {
   location: "Mississauga, Ontario",
   /** For showing visitors what time it is for me. */
   timeZone: "America/Toronto",
-  availability: "Seeking Winter 2027 co-op, January–April",
-  /** The term availability refers to, as YYYY-MM. Drawn on the degree bar. */
-  seeking: { label: "Winter 2027", start: "2027-01", end: "2027-04" },
   description:
-    "Aly Sibak, Computer Science co-op student at the University of Guelph. Two co-op terms building and debugging production systems. Seeking Winter 2027.",
+    "Aly Sibak, Computer Science co-op student at the University of Guelph. Two co-op terms building and debugging production systems.",
   email: "asibak@uoguelph.ca",
   github: "https://github.com/alysibak",
   linkedin: "https://www.linkedin.com/in/aly-sibak-721b85252",
@@ -619,12 +616,21 @@ export const highlights: Stat[] = [
 export const timeline: TimelineEntry[] = [
   {
     lane: "teaching",
+    start: "2027-01",
+    end: "2027-04",
+    period: "Jan–Apr 2027",
+    role: "Teaching Assistant",
+    org: "Web Design and Development (CIS*1050)",
+    note: "Reappointed. HTML, CSS, and JavaScript.",
+  },
+  {
+    lane: "teaching",
     start: "2026-09",
-    period: "From Sep 2026",
+    end: "2026-12",
+    period: "Sep–Dec 2026",
     role: "Teaching Assistant",
     org: "Object-Oriented Programming in Java (CIS*2430)",
     note: "Appointed to support lab sections, office hours, and grading.",
-    current: true,
   },
   {
     lane: "co-op",
@@ -856,7 +862,6 @@ const neofetchInfo = [
   "degree   cs co-op",
   `stack    ${topStack.slice(0, 2).join(", ")}`,
   `projects ${projects.length}, try 'ls projects'`,
-  `status   seeking ${site.seeking.label.toLowerCase()}`,
   "shell    'help' for commands",
 ];
 
@@ -895,8 +900,6 @@ mississauga, ontario
 two co-op terms of full-stack development: municipal
 government software, and a cloud-based inspection
 platform.
-
-seeking: winter 2027 co-op (january-april), 4 or 8 months
 
 i find what's broken. you're in the part of the site that
 proves it.`,

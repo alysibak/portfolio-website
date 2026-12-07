@@ -159,5 +159,5 @@ test("the home page is the plain terminal entry", async ({ page }) => {
   for (const name of ["Work", "Experience", "Resume"]) {
     await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
   }
-  await expect(page.locator("main")).toContainText("Seeking Winter 2027 co-op");
+  await expect(page.locator("main")).toContainText("I build and debug production systems");
 });

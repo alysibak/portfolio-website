@@ -6,7 +6,7 @@ import { navLinks, site } from "../lib/data";
 const [first, ...rest] = site.name.split(" ");
 ---
 
-<Base title={`${site.name} · Software developer co-op, ${site.seeking.label}`} center>
+<Base title={`${site.name} · Software developer co-op`} center>
   <div class="flex min-h-[calc(100vh-5rem)] flex-col justify-center px-6 md:px-8">
     <div class="mx-auto w-full max-w-xl">
       {/* The lines print in once per visit, like terminal output. Later visits
@@ -27,13 +27,11 @@ const [first, ...rest] = site.name.split(" ");
       <p class="print-line mt-5 text-[1rem] text-muted" style="--i:1">{site.roleLine}</p>
       <p class="print-line mt-3 text-[1rem] leading-relaxed text-muted" style="--i:2">{site.now}</p>
       <p class="print-line meta mt-2 text-subtle" style="--i:3">{site.school} · {site.location}</p>
-      <p class="print-line meta mt-1 text-accent" style="--i:4" data-expires={site.seeking.start}>{site.availability}</p>
-
-      <div class="print-line" style="--i:5">
+      <div class="print-line" style="--i:4">
         <ShellHint variant="home" />
       </div>
 
-      <nav aria-label="Site" class="print-line meta mt-10 flex flex-col gap-2.5 text-muted" style="--i:6">
+      <nav aria-label="Site" class="print-line meta mt-10 flex flex-col gap-2.5 text-muted" style="--i:5">
         {navLinks.map((link) => (
           <a href={link.href} class:list={["w-fit", link.href === site.resume ? "link-accent" : "link"]}>{link.label}</a>
         ))}

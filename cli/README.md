@@ -17,4 +17,4 @@ npm publish
 
 To update the card, edit `card.mjs`, bump `version` in `package.json`, and
 publish again. The site's content check fails if the card's email, links, or
-availability drift from `src/lib/data.ts`.
+role line drift from `src/lib/data.ts`.
