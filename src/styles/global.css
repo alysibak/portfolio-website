@@ -602,6 +602,20 @@ button.shell-kbd {
   @apply mt-1.5 flex flex-wrap gap-x-4 gap-y-1;
 }
 
+/* WCAG 2.2 target size: on a phone the contact links wrap onto their own
+   lines, so each one has to be 24px tall by itself. Screen only, because the
+   printed resume has to stay on one page. */
+@media screen {
+  .term-body .t-contact {
+    align-items: center;
+  }
+  .term-body .t-contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+  }
+}
+
 .term-body .t-strong {
   @apply font-medium text-ink;
 }
@@ -784,6 +798,14 @@ button.shell-kbd {
 /* Screenshots sit under a one-line address bar; tabs are [bracketed]. */
 .shot-tab {
   @apply text-subtle transition-colors hover:text-accent;
+  /* WCAG 2.2 target size: 24px to tap, with a negative margin so the title
+     bar keeps the height it had. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  margin-block: -0.25rem;
 }
 
 .shot-tab::before,
