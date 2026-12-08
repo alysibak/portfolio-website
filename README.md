@@ -90,6 +90,6 @@ Experience, Resume, or home. There's also a Konami code.
 
 ## Deployment
 
-Vercel builds from `main` using `@astrojs/vercel/static`. Redirects for retired
+Vercel builds from `main` using `@astrojs/vercel`. Redirects for retired
 routes (`/projects`, `/skills`, `/contact`, and the old resume PDF) live in
 `vercel.json`, along with the security headers.

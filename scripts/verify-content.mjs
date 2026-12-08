@@ -11,7 +11,7 @@
  *
  * Run directly with:  npm run verify
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { ALLOWED_URLS } from "./allowed-urls.mjs";
@@ -307,6 +307,35 @@ for (const [path, str] of employerStrings) {
       "confidentiality",
       `${path} mentions "${hit[0].replace(/\s+/g, " ")}" in employer work. Keep company work vague; no security findings.`
     );
+  }
+}
+
+// 16. Counts written in words must match the timeline. "Two co-op terms" and
+//     "four TA appointments" are typed by hand in several files, so adding a
+//     term has to change them too. This names the line that went stale.
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+const laneCount = (lane) => timeline.filter((t) => t.lane === lane).length;
+const WORD = "one|two|three|four|five|six|seven|eight|\\d+";
+const countedPhrases = [
+  { re: new RegExp(`\\b(${WORD}) co-op terms\\b`, "gi"), actual: laneCount("co-op"), what: "co-op terms" },
+  { re: new RegExp(`\\b(${WORD}) (?:paid )?TA appointments\\b`, "gi"), actual: laneCount("teaching"), what: "TA appointments" },
+];
+function sourceFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const path = `${dir}/${e.name}`;
+    return e.isDirectory() ? sourceFiles(path) : /\.(ts|tsx|astro|md)$/.test(e.name) ? [path] : [];
+  });
+}
+const srcRoot = fileURLToPath(new URL("../src", import.meta.url));
+for (const file of sourceFiles(srcRoot)) {
+  const text = readFileSync(file, "utf-8");
+  for (const { re, actual, what } of countedPhrases) {
+    for (const m of text.matchAll(re)) {
+      const said = NUMBER_WORDS[m[1].toLowerCase()] ?? Number(m[1]);
+      if (said !== actual) {
+        fail("counts", `${file.slice(srcRoot.length - 3)} says "${m[0]}" but the timeline has ${actual} ${what}. Update the copy.`);
+      }
+    }
   }
 }
 
