@@ -23,9 +23,12 @@ const colors = {
 };
 
 type Node = { type: string; props: Record<string, unknown> };
+// Satori 0.64 sizes boxes the CSS way (content-box), so a 1200x630 card with
+// padding grew past its canvas and pushed the footer off the bottom. The sizes
+// below were written as border-box, so ask for that.
 const el = (type: string, style: Record<string, unknown>, children?: unknown): Node => ({
   type,
-  props: { style: { display: "flex", ...style }, children },
+  props: { style: { display: "flex", boxSizing: "border-box", ...style }, children },
 });
 
 // The subset web fonts have no arrow glyph, so draw one.

@@ -28,8 +28,7 @@ const full = href ? [] : await Promise.all(shots.map((shot) => getImage({ src: s
       <div class="shot-window overflow-hidden rounded-sm border border-border bg-paper">
         <div class="shot-bar meta flex items-center gap-3 border-b border-border px-3 py-2 text-[0.6875rem]">
           <span class="min-w-0 flex-1 truncate text-subtle">
-            <span class="text-muted">{host}</span>
-            <span data-shot-path>{shots[0].path}</span>
+            <span class="text-muted">{host}</span><span data-shot-path>{shots[0].path}</span>
           </span>
           {shots.length > 1 && (
             <span class="flex shrink-0 gap-1" role="group" aria-label={`${project.title} screenshots`}>
