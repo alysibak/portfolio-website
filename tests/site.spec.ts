@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { projects } from "../src/lib/data";
 
-const pages = ["/", "/work", "/experience", "/resume", "/work/carinfo", "/work/bystander", "/work/timevault", "/work/mizan"];
+const pages = ["/", "/work", "/experience", "/resume", "/work/carinfo", "/work/neighbourhood-today", "/work/bystander", "/work/timevault", "/work/mizan"];
 
 for (const path of pages) {
   test(`${path} renders cleanly`, async ({ page }) => {
@@ -44,6 +45,20 @@ test("the resume page and `cat resume` agree", async ({ page }) => {
   await expect(page.locator(".term-body h1")).toContainText("Aly Sibak");
   await page.goto("/?cmd=cat%20resume");
   await expect(page.locator("[data-console-open] pre").last()).toContainText("## Work experience");
+});
+
+// The resume is saved as a PDF from this page, and it is meant to be one page.
+// Adding a project or a longer bullet can quietly push the last section onto a
+// second one, which only shows up when someone prints it.
+test("the resume prints on one page", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the print layout doesn't depend on the screen");
+  await page.goto("/resume");
+  await page.evaluate(() => document.fonts.ready);
+  await page.emulateMedia({ media: "print" });
+  const pdf = await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true });
+  // Every page of a PDF is one `/Type /Page` object; `/Type /Pages` is the tree above them.
+  const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+  expect(pages, "the resume spills onto a second page: shorten a bullet").toBe(1);
 });
 
 test("the theme choice survives navigation", async ({ page }) => {
@@ -138,7 +153,7 @@ test("pipes filter a command's output", async ({ page }) => {
   await expect(out).not.toContainText("## Education");
   await page.getByLabel("Console input").fill("ls projects | wc -l");
   await page.getByLabel("Console input").press("Enter");
-  await expect(page.locator("[data-console-open] pre").last()).toHaveText("4");
+  await expect(page.locator("[data-console-open] pre").last()).toHaveText(String(projects.length));
 });
 
 test("diff compares two projects' stacks", async ({ page }) => {

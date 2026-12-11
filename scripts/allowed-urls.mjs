@@ -8,6 +8,7 @@ export const ALLOWED_URLS = [
   "https://www.linkedin.com/in/aly-sibak-721b85252",
   "https://carinfo-client.vercel.app",
   "https://github.com/alysibak/carinfo",
+  "https://311-psi.vercel.app",
   "https://timevault-web.onrender.com",
   "https://github.com/alysibak/TimeVault",
   "https://devpost.com/software/bystander",

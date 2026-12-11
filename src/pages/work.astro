@@ -4,8 +4,11 @@ import Base from "../layouts/Base.astro";
 import ShellHint from "../components/ShellHint.astro";
 import Flow from "../components/Flow.astro";
 import Prompt from "../components/Prompt.astro";
-import { coursework, liveUrl, projects } from "../lib/data";
+import { countWord, coursework, liveUrl, projects } from "../lib/data";
 import { projectShots } from "../lib/shots";
+
+const count = countWord(projects.length);
+const description = `${count[0].toUpperCase()}${count.slice(1)} projects, each with the problem, the constraints, the decisions and what they cost, and the outcome.`;
 
 // A plain index. On wide screens, the project under the pointer (or keyboard
 // focus) shows its screenshot beside the list; on phones, each has its own.
@@ -17,7 +20,7 @@ const host = (id: string) => {
 
 <Base
   title="Selected work, Aly Sibak"
-  description="Four projects, each with the problem, the constraints, the decisions and what they cost, and the outcome."
+  description={description}
 >
   <div class="mx-auto max-w-xl">
     <Prompt cmd="ls work/" />

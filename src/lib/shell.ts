@@ -196,7 +196,8 @@ function diffProjects(a: string, b: string): string | null {
   const right = getProject(b);
   if (!left || !right) return null;
   const all = [...new Set([...left.stack, ...right.stack])];
-  const head = (p: typeof left, mark: string) => `${mark} ${p.id}  ${p.year ?? ""}  ${p.role === "team" ? "team" : "solo"}`;
+  const head = (p: typeof left, mark: string) =>
+    `${mark} ${[p.id, p.year, p.role === "team" ? "team" : "solo"].filter(Boolean).join("  ")}`;
   return [
     head(left, "---"),
     head(right, "+++"),

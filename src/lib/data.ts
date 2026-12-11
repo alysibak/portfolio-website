@@ -151,12 +151,25 @@ export const site = {
   },
 };
 
+const COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** A small count as a word, for copy that has to follow the data: "five projects". */
+export function countWord(n: number): string {
+  return COUNT_WORDS[n] ?? String(n);
+}
+
+/**
+ * Vehicle versions in CarInfo (year, trim and engine each count), rounded as the
+ * project's own write-up rounds it. One number, so the copy below can't disagree.
+ */
+const CARINFO_VERSIONS = 36_900;
+const carinfoVersions = CARINFO_VERSIONS.toLocaleString("en-US");
+
 export const projects: Project[] = [
   {
     id: "carinfo",
     title: "CarInfo",
-    tagline:
-      "Vehicle research platform over a 35,800-vehicle EPA dataset with NHTSA safety enrichment.",
+    tagline: `Canadian car research site over about ${carinfoVersions} vehicle versions, with a source shown beside every key figure.`,
     year: "2024–",
     role: "solo",
     context: "Personal project. Live and open source.",
@@ -184,13 +197,25 @@ export const projects: Project[] = [
         { label: "Accounts + billing", owned: true },
       ],
     },
-    stack: ["React", "TypeScript", "Vite", "Express", "PostgreSQL", "Clerk", "Stripe", "Vitest", "Playwright"],
+    stack: [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind",
+      "Express",
+      "PostgreSQL",
+      "Better Auth",
+      "Stripe",
+      "Resend",
+      "Vitest",
+      "Playwright",
+    ],
     resume: {
       label: "car discovery and comparison platform",
       stack: ["React", "TypeScript", "Express", "PostgreSQL"],
       bullets: [
-        "Built a full-stack car research platform over 35,800 EPA vehicle listings, with plain-language search and a source for every figure",
-        "Found and fixed import issues skewing values, restoring 7,547 dropped listings; values now sit within 25% of 74 Canadian references",
+        `Built a full-stack car research platform over about ${carinfoVersions} vehicle versions, with plain-language search`,
+        "Fixed import bugs skewing values, restoring 7,547 listings; values within 25% of 74 Canadian references",
       ],
     },
     code: {
@@ -220,13 +245,13 @@ const withDisp = shortRange.filter(
         {
           title: "Provenance and trust system",
           reasoning:
-            "Every figure is labelled verified, curated, or estimated, and says where it came from. Horsepower now covers 86% of listings, each with its source.",
+            "Every key figure shows its source as a chip (EPA, NRCan, NHTSA or the maker), estimates are marked \"Est.\", and a missing figure says \"Not on file\" instead of being guessed. Horsepower covers about 86% of cars, each with its source.",
           tradeoff: "A denser interface and more schema surface.",
         },
         {
           title: "One engine for values and running costs",
           reasoning:
-            "The cost calculator and the car page share one engine. Running costs follow the chosen region, and market values are checked against 74 Canadian listing references, all within 25%.",
+            "The cost calculator and the car page share one engine. Running costs follow the chosen province, and market values are checked against 74 Canadian listing references, all within 25%.",
           tradeoff: "Collector and never-sold cars show no value at all, rather than a wrong one.",
         },
         {
@@ -235,13 +260,24 @@ const withDisp = shortRange.filter(
             "It understands trims, prices, years, MPG, horsepower, seats, body types, rivals (\"cars like a camry\"), comparisons (\"civic vs corolla\") and generations (\"e46 m3\"), and shows one row per model.",
           tradeoff: "Words it can't measure are named back instead of guessed, so a vague search says so.",
         },
+        {
+          title: "Compare a car only with its own model",
+          reasoning:
+            "Complaints and recalls are compared across a model's own years, never between models: a model that sold ten times as many cars collects ten times the complaints, so a cross-model comparison would mislead. There is no overall winner score and no deal rating.",
+          tradeoff: "No single \"best car\" number for anyone who wants one.",
+        },
+        {
+          title: "Refresh weekly, and publish only if the checks pass",
+          reasoning:
+            "A scheduled job downloads the government files, keeps the raw downloads on a separate branch, builds the site's data files and checks them. It commits to main, which redeploys the site, only if the checks pass.",
+        },
       ],
-      outcome:
-        "Live and open source. 35,800 vehicles across 92 makes after restoring 7,547 listings the importer had dropped, 76 test files run in parallel CI (lint, unit, build with a size budget, end-to-end, audit), and no WCAG 2.2 AA violations on the main pages.",
+      outcome: `Live and open source. About ${carinfoVersions} vehicle versions across 92 makes after restoring 7,547 listings the importer had dropped. Every push runs lint, typecheck, over 1,500 unit tests, browser tests of the real flows (VIN, ad check, garage, accounts, accessibility), a build with a 102 KB first-load budget and a dependency audit. English and French, with a build that fails on any missing French, and no WCAG 2.2 AA violations on the main pages.`,
     },
     catOutput: `carinfo, 2024-present
-vehicle research platform over a 35,800-vehicle epa dataset
-with nhtsa safety enrichment. solo. live and open source.
+canadian car research site over about ${carinfoVersions}
+vehicle versions, with a source shown beside every key
+figure. solo. live and open source.
 
   problem   federal datasets differ in shape and quality.
             merging them naively produces confident-looking
@@ -252,18 +288,117 @@ with nhtsa safety enrichment. solo. live and open source.
             output against expectations rather than trusting
             the import.
 
-  decisions every figure says where it came from; horsepower
-            covers 86% of listings.
+  decisions every key figure shows its source (epa, nrcan,
+            nhtsa, maker); estimates say "est."; a missing
+            figure says "not on file". horsepower covers
+            about 86% of cars.
             one engine for values and running costs, checked
             against 74 canadian listings, all within 25%.
             search reads plain language: "cars like a camry",
             "civic vs corolla", "e46 m3".
+            complaints and recalls are compared only within
+            one model. no overall winner score.
+            a weekly refresh commits to main only if its
+            checks pass.
 
-  outcome   7,547 dropped listings restored. 76 test files in
-            parallel ci. no wcag 2.2 aa violations.
+  outcome   7,547 dropped listings restored. over 1,500 unit
+            tests plus browser tests on every push. english
+            and french. no wcag 2.2 aa violations.
 
   -> carinfo-client.vercel.app
   -> github.com/alysibak/carinfo`,
+  },
+  {
+    id: "neighbourhood-today",
+    title: "Neighbourhood Today",
+    tagline: "Free site that turns six Canadian cities' open data into everyday answers about a place.",
+    role: "solo",
+    context: "Personal project. Live.",
+    links: [{ label: "Live", href: "https://311-psi.vercel.app" }],
+    openUrl: "https://311-psi.vercel.app",
+    diagram: {
+      flow: [
+        { label: "City open data", owned: false },
+        { label: "Python pipeline + checks", owned: true },
+        { label: "Static data files", owned: true, key: true },
+        { label: "Next.js site", owned: true },
+      ],
+      beside: [
+        { label: "Daily + monthly jobs", owned: true },
+        { label: "Live-feed relay", owned: true },
+        { label: "Followed places, in the browser", owned: true },
+      ],
+    },
+    stack: ["Python", "Next.js", "GitHub Actions", "Vercel"],
+    resume: {
+      label: "open-data site for six cities",
+      stack: ["Python", "Next.js", "GitHub Actions"],
+      bullets: [
+        "Built a free site that turns six Canadian cities' open data into answers about a place",
+        "Wrote the Python pipeline and daily refresh, discarding any update that drops over half a layer's rows",
+      ],
+    },
+    caseStudy: {
+      problem:
+        "A city's open data sits in separate portals, in formats made for analysts. Someone asking when garbage day is, who fixes a pothole or what they can build on their lot wants an answer, not a dataset.",
+      constraints: [
+        "Free to run: free hosting, with no accounts, no cookies and no analytics.",
+        "Six cities publish different data in different shapes, and some publish nothing for a given question.",
+        "Every figure has to name its source, and a guess has to be labelled as a guess.",
+      ],
+      decisions: [
+        {
+          title: "Build the answers ahead of time",
+          reasoning:
+            "A Python pipeline downloads each city's open data and writes the map layers, the 158 Toronto neighbourhood profiles, the address-search files and the lot files. Almost everything the site serves is a static file. The server only relays the live feeds, and caches each for 15 seconds to 10 minutes.",
+          tradeoff: "Anything that isn't live is only as fresh as its last scheduled run.",
+        },
+        {
+          title: "Throw out a bad refresh instead of publishing it",
+          reasoning:
+            "The map layers refresh every morning. Any day's update that drops more than half of a layer's rows is discarded, and a good one goes to main and redeploys the site.",
+          tradeoff: "A real drop of more than half is discarded too.",
+        },
+        {
+          title: "Search addresses in the browser",
+          reasoning:
+            "Typing an address asks for a file of streets starting with that letter, never for the address itself. Followed places stay in the browser, and the Today feed is worked out on the phone from small public files.",
+          tradeoff: "More files to build and ship, and the phone does work a server could do.",
+        },
+        {
+          title: "Cite the rule, and say what isn't covered",
+          reasoning:
+            "In the build tool, every option names its by-law section, and every cost and rent figure names its source, can be changed, and is labelled as a guess where it is one. Where a city doesn't publish a dataset, the page says so instead of filling the gap.",
+          tradeoff:
+            "Coverage is visibly uneven: Toronto and Mississauga have their full by-law rules, Brampton, Ottawa and Hamilton get Ontario's minimum, and Vancouver's aren't in yet.",
+        },
+      ],
+      outcome:
+        "Live. Six cities, seven tools, about 50 map layers and a yearly profile for each of Toronto's 158 neighbourhoods, kept current by scheduled jobs. Unit, browser and data-pipeline tests run on every change, and a daily site check keeps an issue open while anything is wrong.",
+    },
+    catOutput: `neighbourhood today
+free site that turns six canadian cities' open data into
+everyday answers about a place. solo. live.
+
+  problem   a city's open data sits in separate portals, in
+            formats made for analysts. someone asking when
+            garbage day is wants an answer, not a dataset.
+
+  decisions answers are built ahead of time. the server only
+            relays live feeds, cached 15 seconds to 10
+            minutes.
+            a refresh that drops more than half of a layer's
+            rows is thrown out, not published.
+            address search runs in the browser: typing asks
+            for a file of streets, never for the address.
+            every by-law option names its section; where a
+            city publishes nothing, the page says so.
+
+  outcome   six cities, seven tools, about 50 map layers,
+            158 toronto neighbourhood profiles. no accounts,
+            cookies or analytics.
+
+  -> 311-psi.vercel.app`,
   },
   {
     id: "bystander",
@@ -452,10 +587,10 @@ records platform over 57,000+ ww1 military records.
   {
     id: "mizan",
     title: "Mizan",
-    tagline: "Personal wealth and asset tracker with a rules-based calculation engine.",
+    tagline: "Free zakat calculator and yearly tracker, with a pure calculation core and no expiring dependencies.",
     year: "2026",
     role: "solo",
-    context: "Personal project. Live and open source.",
+    context: "Personal project. Live and open source under AGPL-3.0.",
     links: [
       { label: "Live", href: "https://mizan-sandy-eight.vercel.app" },
       { label: "Source", href: "https://github.com/alysibak/mizan" },
@@ -472,13 +607,13 @@ records platform over 57,000+ ww1 military records.
         { label: "Hashed sessions", owned: true },
       ],
     },
-    stack: ["Next.js", "React", "TypeScript", "Drizzle ORM", "SQLite (libSQL)", "Zod", "bcrypt", "Vitest", "Docker"],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind", "Drizzle ORM", "SQLite (libSQL)", "Zod", "bcrypt", "Vitest", "Docker"],
     resume: {
-      label: "personal finance tracker",
+      label: "zakat calculator and tracker",
       stack: ["Next.js", "React", "TypeScript", "Docker"],
       bullets: [
-        "Built a full-stack finance tracker with secure, server-verified sessions",
-        "Kept the calculation logic isolated and covered by automated tests",
+        "Built a free full-stack zakat tool with secure sessions and public pages in eight languages",
+        "Kept the calculation logic isolated from the database, with over 500 unit tests and full-year browser tests",
       ],
     },
     code: {
@@ -496,17 +631,19 @@ if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });`,
     },
     caseStudy: {
       problem:
-        "Wealth-obligation calculation under a specific ruleset requires tracking assets over a lunar year, applying threshold tests, and screening holdings against structural criteria. The domain is Islamic wealth calculation, or zakat. A spreadsheet is error-prone and loses history.",
+        "Zakat is 2.5% of what you have held for a year, if it is over a minimum called the nisab. In practice people get stuck on what counts, whether they are over the nisab at today's gold and silver prices, when the year is due on the Hijri calendar, and keeping track of what they have given. A spreadsheet is error-prone and loses history.",
       constraints: [
         "One developer, no budget for paid services.",
         "Correctness outranks features. A wrong number is worse than a missing one.",
         "The rules are not arbitrary. They must be encoded faithfully and stay testable in isolation.",
+        "Scholars differ on some choices, such as a gold or silver nisab and a lunar or solar year. The site calls itself an estimate, not a fatwa, and shows where they differ.",
+        "Written for people who aren't comfortable with technology: in the guide, one question per screen and an \"I'm not sure\" option with tips on every amount.",
       ],
       decisions: [
         {
           title: "Pure calculation core with zero I/O",
           reasoning:
-            "A dependency-free module covered by Vitest across threshold, holding-period, and screening logic.",
+            "A dependency-free module covered by Vitest across threshold and holding-period logic.",
           tradeoff:
             "More plumbing between layers than reading the database inside the calculation.",
         },
@@ -526,8 +663,19 @@ if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });`,
         {
           title: "No expiring dependencies on critical paths",
           reasoning:
-            "Every critical path runs locally, so no feature dies when a third-party trial lapses. That includes a self-contained calendar converter rather than an external service.",
+            "Mizan replaces PocketChange, which died when the paid trial behind its main feature ended. So the database is a SQLite file (or Turso's free plan), Mizan runs its own logins, and gold and silver prices come from free sources, with the price the user confirms being the one used. Everything still works with no outside service. That includes a self-contained calendar converter rather than an external service.",
           tradeoff: "More code to own, and no vendor SLA.",
+        },
+        {
+          title: "Lock the phone's copy before it syncs",
+          reasoning:
+            "What a visitor types without an account stays in their own browser. My zakat keeps one person's zakat year on the phone and moves to a new phone with an 8-character code. The copy is locked on the phone before it is sent, so the server can't read it.",
+        },
+        {
+          title: "Design for people who find phones hard",
+          reasoning:
+            "The home page is one box, \"How much do you have?\", and the answer appears as you type, drawn as a balance scale that tips. Big amounts are also written in words so an extra zero stands out, \"Listen\" reads pages aloud, and a microphone takes amounts like \"2 lakh 50 thousand\". The public pages are in eight languages, with Arabic and Urdu reading right to left.",
+          tradeoff: "More to translate and test, and some tools and the signed-in account are still English only.",
         },
         {
           title: "Three-layer split",
@@ -537,16 +685,19 @@ if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });`,
         },
       ],
       outcome:
-        "Live and open source. The engine is testable without a database, and the authorization model has no reachable cross-account path.",
+        "Live and open source under AGPL-3.0. The engine is testable without a database, and the authorization model has no reachable cross-account path. Over 500 unit tests, browser tests of a full zakat year on phone and desktop, and an accessibility check in light and dark mode run on every push, and a monitor checks the live site every two hours.",
     },
     catOutput: `mizan, 2026
-personal wealth and asset tracker with a rules-based
-calculation engine. solo. live and open source.
+free zakat calculator and yearly tracker, with a pure
+calculation core and no expiring dependencies. solo.
+live and open source (agpl-3.0).
 
-  problem   wealth-obligation calculation (zakat) needs assets
-            tracked over a lunar year, threshold tests, and
-            structural screening. a spreadsheet is error-prone
-            and loses history.
+  problem   zakat is 2.5% of what you've held for a year, if
+            it is over the nisab. people get stuck on what
+            counts, whether they are over it at today's gold
+            and silver prices, when the year is due, and
+            keeping track. a spreadsheet is error-prone and
+            loses history.
 
   decisions pure calculation core with zero i/o, covered by
             vitest.
@@ -554,11 +705,16 @@ calculation engine. solo. live and open source.
             delete matches on record id AND owner id, so a
             guessed uuid cannot reach another account.
             sessions hashed at rest (bcrypt + sha-256).
-            no expiring dependencies on critical paths.
+            no expiring dependencies: it replaces
+            pocketchange, which died when a paid trial ended.
+            the phone's copy is locked before it syncs, so
+            the server can't read it.
+            designed for people who find phones hard; public
+            pages in eight languages.
             three-layer split.
 
   outcome   engine testable without a database. no reachable
-            cross-account path.
+            cross-account path. over 500 unit tests.
 
   note      cross-account access is one of the most common
             bugs in multi-tenant apps. this design rules it out.
@@ -606,7 +762,7 @@ export const principles = [
 
 /** Numbers from projects and teaching only. Employer work stays vague. */
 export const highlights: Stat[] = [
-  { value: 35800, label: "vehicles in CarInfo" },
+  { value: CARINFO_VERSIONS, label: "vehicle versions in CarInfo" },
   { value: 419, label: "misclassified hybrids caught" },
   { value: 57000, suffix: "+", label: "WWI records in TimeVault" },
   { value: 250, suffix: "+", label: "students supported as a TA" },

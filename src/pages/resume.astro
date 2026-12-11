@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { projects, resumeCommunity, resumeWork, site, skills } from "../lib/data";
+import { countWord, projects, resumeCommunity, resumeWork, site, skills } from "../lib/data";
 
 // Rendered as a terminal printing `cat resume.md`. Everything comes from
 // src/lib/data.ts, the same records the rest of the site uses; edit it there.
@@ -12,7 +12,7 @@ let line = 0; // Order in which sections print in.
 
 <Base
   title="Resume, Aly Sibak"
-  description="Computer Science co-op at the University of Guelph. Two co-op terms of full-stack development, four TA appointments, and four projects."
+  description={`Computer Science co-op at the University of Guelph. Two co-op terms of full-stack development, four TA appointments, and ${countWord(projects.length)} projects.`}
 >
   <article class="term-resume mx-auto max-w-2xl">
     <div class="term-window overflow-hidden rounded-md border border-border bg-paper">
