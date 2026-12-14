@@ -1,5 +1,5 @@
 ---
-import { timeline, type Lane } from "../lib/data";
+import { timeline, type Lane, type TimelineEntry } from "../lib/data";
 
 const lanes: { id: Lane; label: string; dot: string; line: string }[] = [
   { id: "school", label: "School", dot: "bg-ink", line: "bg-ink/25" },
@@ -15,6 +15,24 @@ timeline.forEach((entry, i) => oldest.set(entry.lane, i));
 function laneAt(lane: Lane, row: number) {
   const first = oldest.get(lane);
   return { alive: first !== undefined && row <= first, start: row === first };
+}
+
+const toMonth = (ym: string) => {
+  const [y, m] = ym.split("-").map(Number);
+  return y * 12 + (m - 1);
+};
+const today = new Date();
+const thisMonth = today.getFullYear() * 12 + today.getMonth();
+
+/**
+ * "upcoming" before a term starts, "now" while it runs, nothing once it's over.
+ * Worked out here for the build, and again in the browser (see the script), so
+ * the label doesn't go stale on a static page.
+ */
+function label(entry: TimelineEntry) {
+  if (entry.current) return "now";
+  if (!entry.end) return "";
+  return thisMonth < toMonth(entry.start) ? "upcoming" : thisMonth <= toMonth(entry.end) ? "now" : "";
 }
 
 /** Splits a trailing "(Co-op)" off a title so it can't break at the hyphen. */
@@ -81,7 +99,14 @@ function splitRole(role: string) {
               </p>
               <p class="text-[0.9375rem] text-muted">
                 {entry.org}
-                {entry.current && <span class="meta ml-1.5 text-subtle">· now</span>}
+                {(entry.end || entry.current) && (
+                  <span
+                    class="meta ml-1.5 text-subtle"
+                    data-term={entry.end && !entry.current ? `${toMonth(entry.start)},${toMonth(entry.end)}` : undefined}
+                  >
+                    {label(entry) && `· ${label(entry)}`}
+                  </span>
+                )}
               </p>
               {entry.note && <p class="meta mt-1 leading-relaxed text-muted">{entry.note}</p>}
             </div>
@@ -91,3 +116,16 @@ function splitRole(role: string) {
     }
   </ol>
 </div>
+
+<script>
+  // The site is static, so the labels follow today's date rather than the build date.
+  function labelTerms() {
+    const d = new Date();
+    const month = d.getFullYear() * 12 + d.getMonth();
+    document.querySelectorAll<HTMLElement>("[data-term]").forEach((el) => {
+      const [start, end] = (el.dataset.term ?? "").split(",").map(Number);
+      el.textContent = month < start ? "· upcoming" : month <= end ? "· now" : "";
+    });
+  }
+  document.addEventListener("astro:page-load", labelTerms);
+</script>

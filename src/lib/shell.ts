@@ -1,5 +1,6 @@
 import {
   commandOutputs,
+  countTerms,
   getProject,
   liveUrl,
   principles,
@@ -127,7 +128,7 @@ function uptime(now: Date): string {
   const days = Math.floor((now.getTime() - new Date(y, m - 1, 1).getTime()) / 86_400_000);
   const years = Math.floor(days / 365);
   const weeks = Math.floor((days % 365) / 7);
-  const coops = timeline.filter((t) => t.lane === "co-op").length;
+  const coops = countTerms("co-op");
   const clock = now.toTimeString().slice(0, 8);
   return [
     `${clock} up ${years} years, ${weeks} weeks (since ${new Date(y, m - 1).toLocaleString("en", { month: "short" }).toLowerCase()} ${y} at guelph)`,

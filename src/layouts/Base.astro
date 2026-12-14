@@ -20,9 +20,11 @@ interface Props {
   /** One sentence for search results and link previews. */
   description?: string;
   center?: boolean;
+  /** Extra structured data for this page, as a schema.org object. */
+  jsonLd?: Record<string, unknown>;
 }
 
-const { title = "Aly Sibak", description = site.description, center = false } = Astro.props;
+const { title = "Aly Sibak", description = site.description, center = false, jsonLd } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const ogCard = ogCardFor(Astro.url.pathname);
 const ogImage = new URL(`/og/${ogCard.slug}.png`, Astro.site ?? Astro.url).href;
@@ -70,6 +72,7 @@ const person =
     <meta name="twitter:image" content={ogImage} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {person && <script type="application/ld+json" set:html={person} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", ...jsonLd })} />}
     <!-- Vercel Web Analytics. Cookieless, so no consent banner is needed.
          Inert until Web Analytics is enabled for the project in the Vercel
          dashboard; 404s harmlessly on localhost and any non-Vercel host. -->

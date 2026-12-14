@@ -47,6 +47,31 @@ test("the resume page and `cat resume` agree", async ({ page }) => {
   await expect(page.locator("[data-console-open] pre").last()).toContainText("## Work experience");
 });
 
+// The upcoming co-op is a row on the timeline whose label follows the date, so it
+// can't go on saying "upcoming" after it starts. The clock is pinned to check each stage.
+for (const [when, label] of [
+  ["2026-12-20", "upcoming"],
+  ["2027-03-01", "now"],
+  ["2027-09-15", ""],
+] as const) {
+  test(`the upcoming co-op reads "${label || "nothing"}" on ${when}`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(`${when}T12:00:00`));
+    await page.goto("/experience");
+    const row = page.locator("ol li", { hasText: "Details to follow" });
+    await expect(row).toContainText("Jan–Aug 2027");
+    await expect(row.locator("[data-term]")).toHaveText(label ? `· ${label}` : "");
+  });
+}
+
+test("the upcoming co-op stays off the resume", async ({ page }) => {
+  await page.goto("/resume");
+  await expect(page.locator(".term-body")).not.toContainText("Details to follow");
+  await page.goto("/?cmd=cat%20resume");
+  const out = page.locator("[data-console-open] pre").last();
+  await expect(out).toContainText("## Work experience");
+  await expect(out).not.toContainText("Details to follow");
+});
+
 // The resume is saved as a PDF from this page, and it is meant to be one page.
 // Adding a project or a longer bullet can quietly push the last section onto a
 // second one, which only shows up when someone prints it.
@@ -110,6 +135,78 @@ test("theme green sticks across pages", async ({ page }) => {
   await page.goto("/work");
   await expect(page.locator("html")).toHaveAttribute("data-crt", "green");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("Mizan's demo shows a guessed ID reaching nothing", async ({ page }) => {
+  await page.goto("/work/mizan");
+  const demo = page.locator("[data-owner-demo]");
+  const code = demo.locator("[data-owner-code]");
+  // Starts on someone else's record, with the owner in the query.
+  await expect(code).toHaveText("404");
+  await expect(demo.locator("[data-owner-sql]")).toContainText('eq(assets.userId, "riley")');
+  // Without the owner in the query, the same guess changes their row.
+  await demo.locator(".switch-row", { hasText: "Owner in the query" }).click();
+  await expect(code).toHaveText("200");
+  await expect(demo.locator("[data-owner-why]")).toContainText("changed Sam's record");
+  // Your own record works either way.
+  await demo.locator("[data-owner-id]").selectOption("a1");
+  await expect(demo.locator("[data-owner-why]")).toContainText("One row matched");
+});
+
+test("the refresh guard throws out a drop of more than half, and only that", async ({ page }) => {
+  await page.goto("/work/neighbourhood-today");
+  const demo = page.locator("[data-guard]");
+  const verdict = demo.locator("[data-guard-verdict]");
+  const rows = demo.locator("[data-guard-rows]");
+  const set = async (n: number) => {
+    await rows.evaluate((el: HTMLInputElement, v) => {
+      el.value = String(v);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }, n);
+  };
+  await expect(verdict).toHaveText("Thrown out"); // starts on the interesting case
+  await set(490);
+  await expect(verdict).toHaveText("Thrown out");
+  await set(500); // exactly half is not "more than half"
+  await expect(verdict).toHaveText("Published");
+  await set(1150);
+  await expect(demo.locator("[data-guard-why]")).toContainText("up 15%");
+});
+
+test("Neighbourhood Today links into the live tools", async ({ page }) => {
+  await page.goto("/work/neighbourhood-today");
+  const links = page.locator("#try").getByRole("link");
+  await expect(links).toHaveCount(4);
+  for (const path of ["/sort", "/fix", "/build", "/explore"]) {
+    await expect(page.locator(`#try a[href="https://311-psi.vercel.app${path}"]`)).toHaveAttribute("rel", /noopener/);
+  }
+});
+
+test("each decision has an anchor, and Ctrl+K opens straight to it", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard shortcut");
+  await page.goto("/work/mizan");
+  await expect(page.locator("#authorization-by-construction-not-by-check")).toBeAttached();
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await page.keyboard.type("authorization");
+  await expect(page.getByRole("option", { name: /Authorization by construction/ })).toBeVisible();
+  await page.getByRole("option", { name: /Authorization by construction/ }).click();
+  await expect(page).toHaveURL(/\/work\/mizan#authorization-by-construction-not-by-check/);
+});
+
+test("project pages say who the author is: contributor on team work", async ({ page }) => {
+  const read = async (id: string) => {
+    await page.goto(`/work/${id}`);
+    const raw = await page.locator('script[type="application/ld+json"]').first().textContent();
+    return JSON.parse(raw ?? "{}");
+  };
+  const solo = await read("mizan");
+  expect(solo.author?.name).toBe("Aly Sibak");
+  expect(solo.contributor).toBeUndefined();
+  const team = await read("bystander");
+  expect(team.contributor?.name).toBe("Aly Sibak");
+  expect(team.author).toBeUndefined();
 });
 
 test("screenshot tabs switch the picture", async ({ page }) => {

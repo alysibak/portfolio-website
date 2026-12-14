@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { navigate } from "astro:transitions/client";
-import { projects, site } from "../lib/data";
+import { decisionId, projects, site } from "../lib/data";
 import { applyTheme, effectiveTheme } from "../lib/theme";
 
 type Item = {
   id: string;
   label: string;
   hint: string;
-  group: "Pages" | "Projects" | "Actions";
+  group: "Pages" | "Projects" | "Decisions" | "Actions";
   /** Extra words that should find this item, e.g. a project's stack. */
   keywords: string;
   run: () => void | Promise<void>;
@@ -75,6 +75,17 @@ export default function Palette() {
         keywords: p.stack.join(" "),
         run: () => navigate(`/work/${p.id}`),
       })),
+      // Each project's decisions, found by what they're about and opened at that spot.
+      ...projects.flatMap((p) =>
+        p.caseStudy.decisions.map<Item>((d) => ({
+          id: `decision-${p.id}-${decisionId(d.title)}`,
+          label: d.title,
+          hint: p.title,
+          group: "Decisions",
+          keywords: "",
+          run: () => navigate(`/work/${p.id}#${decisionId(d.title)}`),
+        }))
+      ),
       {
         id: "shell",
         label: "Open the shell",
@@ -152,7 +163,11 @@ export default function Palette() {
     []
   );
 
-  const results = useMemo(() => items.filter((item) => matches(item, query)), [items, query]);
+  // Decisions would crowd the list before anything is typed, so they wait for two letters.
+  const results = useMemo(
+    () => items.filter((item) => (item.group !== "Decisions" || query.trim().length >= 2) && matches(item, query)),
+    [items, query]
+  );
 
   const choose = useCallback(
     async (item: Item | undefined) => {

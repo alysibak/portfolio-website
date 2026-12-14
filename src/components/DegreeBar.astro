@@ -12,9 +12,15 @@ const span = toMonth(end) + 1 - first;
 /** Percent along the bar where a month starts, or ends when `through` is set. */
 const at = (ym: string, through = false) => ((toMonth(ym) + (through ? 1 : 0) - first) / span) * 100;
 
+const thisMonth = new Date().getFullYear() * 12 + new Date().getMonth();
 const coops = timeline
   .filter((t) => t.lane === "co-op" && t.end)
-  .map((t) => ({ period: t.period, left: at(t.start), width: at(t.end!, true) - at(t.start) }));
+  .map((t) => ({
+    period: t.period,
+    upcoming: toMonth(t.start) > thisMonth,
+    left: at(t.start),
+    width: at(t.end!, true) - at(t.start),
+  }));
 const years: { year: number; left: number }[] = [];
 for (let y = Number(start.slice(0, 4)) + 1; y <= Number(end.slice(0, 4)); y++) {
   years.push({ year: y, left: at(`${y}-01`) });
@@ -30,7 +36,7 @@ const nowPct = Math.min(
   <p class="text-[0.9375rem] font-medium">{degree}</p>
   <p class="text-[0.9375rem] text-muted">{school} · {detail}</p>
   <p class="sr-only">
-    Co-op terms: {coops.map((c) => c.period).join(", ")}.
+    Co-op terms: {coops.map((c) => `${c.period}${c.upcoming ? " (upcoming)" : ""}`).join(", ")}.
   </p>
 
   <div class="relative mt-9 h-4 rounded-sm border border-border bg-paper" aria-hidden="true" data-degree={`${first},${span}`}>

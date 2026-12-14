@@ -59,6 +59,19 @@ what the console prints for `cat <project>`. When you edit a project, update eac
 of these: the pages, the resume, and the console read the same record but render
 it differently.
 
+A term that hasn't finished yet carries `upcoming: true` in the `timeline`. It
+shows on the Experience page (labelled "upcoming", then "now" while it runs, by
+date, in the browser) and on the degree bar, but it is left out of counts like
+"two co-op terms" and off the resume. Take the flag off when the term ends; the
+content check then asks for the counts in the copy to be updated, and warns if a
+flag has outlived its term.
+
+Three projects have a small interactive under "Try it": TimeVault
+(`AuthDemo.astro`), Mizan (`OwnerQueryDemo.astro`) and Neighbourhood Today
+(`RefreshGuardDemo.astro`). A project's `tryIt` links go under its demo, and each
+must be on the allowlist like any other link. Every decision gets an anchor
+(`#decision-title-as-a-slug`), and Ctrl+K searches decision titles.
+
 ## Screenshots and repo stats
 
 Screenshots are taken from each app running locally on its seeded or public

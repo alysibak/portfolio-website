@@ -7,11 +7,13 @@ import AwardBadge from "../../components/AwardBadge.astro";
 import StackChips from "../../components/StackChips.astro";
 import CodeExcerpt from "../../components/CodeExcerpt.astro";
 import AuthDemo from "../../components/AuthDemo.astro";
+import OwnerQueryDemo from "../../components/OwnerQueryDemo.astro";
+import RefreshGuardDemo from "../../components/RefreshGuardDemo.astro";
 import LiveStatus from "../../components/LiveStatus.astro";
 import Prompt from "../../components/Prompt.astro";
 import Screenshot from "../../components/Screenshot.astro";
 import RepoStats from "../../components/RepoStats.astro";
-import { projects, type Project } from "../../lib/data";
+import { decisionId, projects, site, type Project } from "../../lib/data";
 import { projectShots } from "../../lib/shots";
 
 export function getStaticPaths() {
@@ -34,17 +36,38 @@ interface Props {
 const { project, prev, next } = Astro.props;
 const { caseStudy } = project;
 
+// Tells search engines what this page is about. On a team project Aly is one
+// contributor among several, so the field is "contributor", never "author".
+const me = { "@type": "Person", name: site.name, url: site.url };
+const jsonLd = {
+  "@type": "CreativeWork",
+  name: project.title,
+  description: project.tagline,
+  url: new URL(Astro.url.pathname, Astro.site ?? Astro.url).href,
+  keywords: project.stack.join(", "),
+  [project.role === "team" ? "contributor" : "author"]: me,
+  sameAs: project.links.map((l) => l.href),
+};
+
+// A small interactive for the decision each of these projects turns on.
+const demos: Partial<Record<string, typeof AuthDemo>> = {
+  timevault: AuthDemo,
+  mizan: OwnerQueryDemo,
+  "neighbourhood-today": RefreshGuardDemo,
+};
+const Demo = demos[project.id];
+
 // The page's sections, for the outline beside it on wide screens.
 const outline = [
   { id: "fits", label: "how it fits together" },
   project.finding && { id: "bug", label: "the bug" },
-  project.id === "timevault" && { id: "try", label: "try it" },
+  Demo && { id: "try", label: "try it" },
   project.code && { id: "code", label: "the code" },
   { id: "case", label: "case study" },
 ].filter((x): x is { id: string; label: string } => Boolean(x));
 ---
 
-<Base title={`${project.title}, Aly Sibak`} description={project.tagline}>
+<Base title={`${project.title}, Aly Sibak`} description={project.tagline} jsonLd={jsonLd}>
   <article class="mx-auto max-w-xl">
     <a href="/work" class="meta link text-subtle">cd ..<span class="sr-only"> (all work)</span></a>
 
@@ -127,10 +150,23 @@ const outline = [
     }
 
     {
-      project.id === "timevault" && (
+      Demo && (
         <section id="try" class="mt-10 scroll-mt-8 border-t border-border pt-8">
           <h2 class="md-h2">Try it</h2>
-          <AuthDemo />
+          <Demo />
+          {project.tryIt && (
+            <ul class="meta mt-5 flex flex-wrap gap-x-4 gap-y-1">
+              {project.tryIt.map((link) => (
+                <li>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer" class="link-accent">
+                    {link.label}
+                    <span class="sr-only"> (opens in a new tab)</span>
+                    <span aria-hidden="true"> ↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )
     }
@@ -173,8 +209,17 @@ const outline = [
             <ol class="space-y-4">
               {
                 caseStudy.decisions.map((d) => (
-                  <li>
-                    <p class="text-[0.9375rem] font-medium leading-relaxed">{d.title}</p>
+                  <li id={decisionId(d.title)} class="group scroll-mt-8">
+                    <p class="text-[0.9375rem] font-medium leading-relaxed">
+                      {d.title}
+                      <a
+                        href={`#${decisionId(d.title)}`}
+                        class="meta ml-1.5 text-subtle opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+                        aria-label={`Link to this decision: ${d.title}`}
+                      >
+                        #
+                      </a>
+                    </p>
                     <p class="mt-1 text-[0.9375rem] leading-relaxed text-muted">{d.reasoning}</p>
                     {d.tradeoff && <p class="meta mt-1 leading-relaxed text-subtle">Tradeoff: {d.tradeoff}</p>}
                   </li>

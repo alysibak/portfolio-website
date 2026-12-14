@@ -66,6 +66,8 @@ export type Project = {
   ownership?: string;
   context: string;
   links: ProjectLink[];
+  /** Deep links into the live app, shown under the project's demo. Each must be allowlisted. */
+  tryIt?: ProjectLink[];
   openUrl: string;
   award?: string;
   finding?: string;
@@ -99,6 +101,13 @@ export type TimelineEntry = {
   stack?: string[];
   bullets?: string[];
   current?: boolean;
+  /**
+   * A term that isn't finished yet. It shows on the timeline and the degree bar,
+   * but stays out of "two co-op terms" style counts and off the resume. Take the
+   * flag off when the term ends. (Whether it reads "upcoming" or "now" follows
+   * the dates, in the browser.)
+   */
+  upcoming?: boolean;
 };
 
 /** Service roles, listed apart from paid work so they don't read as jobs. */
@@ -129,7 +138,7 @@ export const site = {
   url: "https://alysibak.vercel.app",
   roleLine: "I build and debug production systems",
   /** The home page's second line. Kept as general as the resume. */
-  now: "Most recently, full-stack development on municipal government software and on a cloud-based inspection platform.",
+  now: "Most recently, full-stack development on municipal government software and on a cloud-based inspection platform. Another co-op term runs from January to August 2027.",
   school: "Fourth-year Computer Science co-op, University of Guelph",
   location: "Mississauga, Ontario",
   /** For showing visitors what time it is for me. */
@@ -315,6 +324,12 @@ figure. solo. live and open source.
     role: "solo",
     context: "Personal project. Live.",
     links: [{ label: "Live", href: "https://311-psi.vercel.app" }],
+    tryIt: [
+      { label: "Which bin? (Toronto)", href: "https://311-psi.vercel.app/sort" },
+      { label: "Report a problem", href: "https://311-psi.vercel.app/fix" },
+      { label: "What can I build on a lot?", href: "https://311-psi.vercel.app/build" },
+      { label: "The map", href: "https://311-psi.vercel.app/explore" },
+    ],
     openUrl: "https://311-psi.vercel.app",
     diagram: {
       flow: [
@@ -771,6 +786,15 @@ export const highlights: Stat[] = [
 /** Newest first. The graph draws one lane per `lane`. */
 export const timeline: TimelineEntry[] = [
   {
+    lane: "co-op",
+    start: "2027-01",
+    end: "2027-08",
+    period: "Jan–Aug 2027",
+    role: "Co-op term",
+    org: "Details to follow",
+    upcoming: true,
+  },
+  {
     lane: "teaching",
     start: "2027-01",
     end: "2027-04",
@@ -852,6 +876,9 @@ export const timeline: TimelineEntry[] = [
     org: "University of Guelph",
   },
 ];
+
+/** How many entries in a lane are done or underway ("two co-op terms"), leaving out `upcoming` ones. */
+export const countTerms = (lane: Lane) => timeline.filter((t) => t.lane === lane && !t.upcoming).length;
 
 /** The TA role as one entry, the way the resume lists it. */
 export const teaching = {
@@ -940,7 +967,7 @@ export const experienceItems = [
 /** The resume's work section: co-op terms, then teaching as one entry. */
 export const resumeWork = [
   ...timeline
-    .filter((t) => t.lane === "co-op")
+    .filter((t) => t.lane === "co-op" && !t.upcoming)
     .map((t) => ({
       role: t.role,
       org: t.org,
@@ -1077,7 +1104,13 @@ ${site.resume}`,
 
   lsProjectFields: `problem  constraints  decisions  outcome`,
 
-  gitLog: `commit 9d4e1a7  (HEAD -> main, origin/main)
+  gitLog: `commit 2b8c5f0  (upcoming)
+Date:   Jan 2027
+
+    feat: co-op term, january to august
+    details to follow.
+
+commit 9d4e1a7  (HEAD -> main, origin/main)
 Author: Aly Sibak
 Date:   Sep 2026
 
@@ -1146,6 +1179,13 @@ opening your mail client. if it doesn't open:
 } as const;
 
 export const projectIds = projects.map((p) => p.id);
+
+/** The anchor for a decision on its project's page, e.g. "authorization-by-construction-not-by-check". */
+export const decisionId = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 export function getProject(id: string): Project | undefined {
   return projects.find((p) => p.id === id);

@@ -1,0 +1,80 @@
+---
+// Mizan's "authorization in the query" decision, as one guess and one switch.
+// The rows are made up; the rule is the one in the code excerpt above it.
+const rows = [
+  { id: "a1", owner: "riley", what: "yours" },
+  { id: "a2", owner: "riley", what: "yours" },
+  { id: "b7", owner: "sam", what: "Sam's" },
+];
+---
+
+<figure class="owner-demo mt-4 rounded-md border border-border bg-paper p-4" data-owner-demo>
+  <figcaption class="meta text-muted">
+    You are signed in as Riley. Update a record by its ID, as if you had guessed it. Mizan always keeps the owner in
+    the query; switch it off to see what a forgotten check allows.
+  </figcaption>
+  <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <label class="meta flex flex-wrap items-center gap-2 text-muted">
+      Record ID
+      <select
+        class="max-w-full rounded-sm border border-border bg-paper px-2 py-1 font-mono text-[0.8125rem] text-ink"
+        data-owner-id
+      >
+        {rows.map((r) => <option value={r.id} data-owner={r.owner} selected={r.id === "b7"}>{r.id} ({r.what})</option>)}
+      </select>
+    </label>
+    <label class="switch-row">
+      <input type="checkbox" class="switch-input" data-owner-check checked />
+      <span class="switch-track" aria-hidden="true"></span>
+      Owner in the query
+    </label>
+  </div>
+  <pre class="mt-4 whitespace-pre-wrap break-words rounded-sm border border-border px-3 py-2 font-mono text-[0.8125rem] text-muted"><code data-owner-sql></code></pre>
+  <div class="mt-4" aria-live="polite">
+    <p class="flex items-baseline gap-3">
+      <span class="font-mono text-[2rem] font-medium leading-none tabular-nums" data-owner-code></span>
+      <span class="font-mono text-[0.9375rem]" data-owner-label></span>
+    </p>
+    <p class="mt-2 text-[0.9375rem] text-muted" data-owner-why></p>
+  </div>
+</figure>
+
+<script>
+  const YOU = "riley";
+  const name = (user: string) => user.charAt(0).toUpperCase() + user.slice(1);
+
+  function setUp() {
+    document.querySelectorAll<HTMLElement>("[data-owner-demo]").forEach((demo) => {
+      const select = demo.querySelector<HTMLSelectElement>("[data-owner-id]")!;
+      const check = demo.querySelector<HTMLInputElement>("[data-owner-check]")!;
+      const render = () => {
+        const id = select.value;
+        const owner = select.selectedOptions[0].dataset.owner;
+        const mine = owner === YOU;
+        const where = check.checked
+          ? `.where(and(eq(assets.id, "${id}"), eq(assets.userId, "${YOU}")))`
+          : `.where(eq(assets.id, "${id}"))`;
+        demo.querySelector("[data-owner-sql]")!.textContent = where;
+
+        // With the owner in the query, a row that isn't yours matches nothing.
+        const matched = mine || !check.checked;
+        const leak = matched && !mine;
+        const code = demo.querySelector<HTMLElement>("[data-owner-code]")!;
+        code.textContent = matched ? "200" : "404";
+        // Green when the data stayed safe (the guess reached nothing, or it was your own row).
+        code.classList.toggle("text-good", !leak);
+        code.classList.toggle("text-bad", leak);
+        demo.querySelector("[data-owner-label]")!.textContent = matched ? "OK" : "Not found";
+        demo.querySelector("[data-owner-why]")!.textContent = leak
+          ? `It changed ${name(owner ?? "")}'s record. Only a check somewhere else would have stopped this, and every handler has to remember it.`
+          : matched
+            ? "One row matched, and it was updated."
+            : `The row exists, but it isn't ${name(YOU)}'s, so the query matches nothing. ${name(YOU)} gets the same answer as for an ID that doesn't exist.`;
+      };
+      select.addEventListener("change", render);
+      check.addEventListener("change", render);
+      render();
+    });
+  }
+  document.addEventListener("astro:page-load", setUp);
+</script>

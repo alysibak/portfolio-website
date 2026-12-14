@@ -1,0 +1,63 @@
+---
+// Neighbourhood Today's refresh guard, as one slider. The layer is made up; the
+// rule is the real one: an update that drops more than half of a layer's rows
+// is thrown out, and the site keeps yesterday's data.
+const YESTERDAY = 1000;
+const MAX = 1200;
+---
+
+<figure class="guard-demo mt-4 rounded-md border border-border bg-paper p-4" data-guard data-yesterday={YESTERDAY} data-max={MAX}>
+  <figcaption class="meta text-muted">
+    A made-up layer that had {YESTERDAY.toLocaleString("en-US")} rows yesterday. Drag today's download. The layer is an
+    illustration; the rule is the one the morning refresh uses.
+  </figcaption>
+  <label class="meta mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-muted">
+    Rows in today's download
+    <input type="range" min="0" max={MAX} step="10" value="450" class="w-56 max-w-full accent-accent" data-guard-rows />
+    <span class="tabular-nums text-ink" data-guard-count></span>
+  </label>
+  <div class="relative mt-4 h-2 rounded-full bg-border/60" aria-hidden="true">
+    <span class="absolute inset-y-0 left-0 rounded-full" data-guard-fill></span>
+    <span class="absolute -inset-y-1 w-0.5 bg-ink" style={`left:${((YESTERDAY / 2) / MAX) * 100}%`}></span>
+  </div>
+  <p class="meta relative mt-1.5 text-[0.6875rem] text-subtle" aria-hidden="true">
+    <span class="absolute -translate-x-1/2" style={`left:${((YESTERDAY / 2) / MAX) * 100}%`}>half of yesterday</span>
+    &nbsp;
+  </p>
+  <div class="mt-5" aria-live="polite">
+    <p class="font-mono text-[1.5rem] font-medium leading-none" data-guard-verdict></p>
+    <p class="mt-2 text-[0.9375rem] text-muted" data-guard-why></p>
+  </div>
+</figure>
+
+<script>
+  function setUp() {
+    document.querySelectorAll<HTMLElement>("[data-guard]").forEach((demo) => {
+      const yesterday = Number(demo.dataset.yesterday);
+      const max = Number(demo.dataset.max);
+      const input = demo.querySelector<HTMLInputElement>("[data-guard-rows]")!;
+      const render = () => {
+        const today = Number(input.value);
+        const change = Math.round(((today - yesterday) / yesterday) * 100);
+        // "More than half" of the rows gone: exactly half is still fine.
+        const thrownOut = today < yesterday / 2;
+        demo.querySelector("[data-guard-count]")!.textContent = today.toLocaleString("en-US");
+        const fill = demo.querySelector<HTMLElement>("[data-guard-fill]")!;
+        fill.style.width = `${(today / max) * 100}%`;
+        fill.classList.toggle("bg-bad", thrownOut);
+        fill.classList.toggle("bg-good", !thrownOut);
+        const verdict = demo.querySelector<HTMLElement>("[data-guard-verdict]")!;
+        verdict.textContent = thrownOut ? "Thrown out" : "Published";
+        verdict.classList.toggle("text-bad", thrownOut);
+        verdict.classList.toggle("text-good", !thrownOut);
+        const delta = change === 0 ? "unchanged" : change < 0 ? `down ${-change}%` : `up ${change}%`;
+        demo.querySelector("[data-guard-why]")!.textContent = thrownOut
+          ? `${today.toLocaleString("en-US")} rows is ${delta} from yesterday: more than half gone, so the site keeps yesterday's data.`
+          : `${today.toLocaleString("en-US")} rows is ${delta} from yesterday: within the limit, so it goes to main and the site redeploys.`;
+      };
+      input.addEventListener("input", render);
+      render();
+    });
+  }
+  document.addEventListener("astro:page-load", setUp);
+</script>

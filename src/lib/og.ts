@@ -1,4 +1,4 @@
-import { highlights, leadership, projects, site, timeline } from "./data";
+import { countTerms, highlights, leadership, projects, site, timeline } from "./data";
 
 /** One link-preview card per page. Base.astro picks the card by URL path. */
 export type OgCard = {
@@ -43,7 +43,7 @@ export const ogCards: OgCard[] = [
     title: "Experience",
     subtitle: "Co-op terms, teaching at Guelph, and leadership.",
     chips: [
-      `${count("co-op")} co-op terms`,
+      `${countTerms("co-op")} co-op terms`,
       `${count("teaching")} TA appointments`,
       `${leadership.length} leadership roles`,
     ],
@@ -54,7 +54,7 @@ export const ogCards: OgCard[] = [
     command: "cat resume.md",
     title: "Resume",
     subtitle: `${site.school}.`,
-    chips: [`${count("co-op")} co-op terms`, "3 courses taught", `${projects.length} projects`],
+    chips: [`${countTerms("co-op")} co-op terms`, "3 courses taught", `${projects.length} projects`],
   },
   ...projects.map((p) => ({
     slug: `work-${p.id}`,

@@ -9,6 +9,11 @@ export const ALLOWED_URLS = [
   "https://carinfo-client.vercel.app",
   "https://github.com/alysibak/carinfo",
   "https://311-psi.vercel.app",
+  // Deep links under "Try it" on the Neighbourhood Today page.
+  "https://311-psi.vercel.app/sort",
+  "https://311-psi.vercel.app/fix",
+  "https://311-psi.vercel.app/build",
+  "https://311-psi.vercel.app/explore",
   "https://timevault-web.onrender.com",
   "https://github.com/alysibak/TimeVault",
   "https://devpost.com/software/bystander",

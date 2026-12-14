@@ -314,7 +314,8 @@ for (const [path, str] of employerStrings) {
 //     "four TA appointments" are typed by hand in several files, so adding a
 //     term has to change them too. This names the line that went stale.
 const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
-const laneCount = (lane) => timeline.filter((t) => t.lane === lane).length;
+// `upcoming` terms are left out: "two co-op terms" means the ones that are done.
+const laneCount = (lane) => timeline.filter((t) => t.lane === lane && !t.upcoming).length;
 const WORD = "one|two|three|four|five|six|seven|eight|\\d+";
 const countedPhrases = [
   { re: new RegExp(`\\b(${WORD}) co-op terms\\b`, "gi"), actual: laneCount("co-op"), what: "co-op terms" },
@@ -336,6 +337,15 @@ for (const file of sourceFiles(srcRoot)) {
         fail("counts", `${file.slice(srcRoot.length - 3)} says "${m[0]}" but the timeline has ${actual} ${what}. Update the copy.`);
       }
     }
+  }
+}
+
+// 17b. An `upcoming` flag that has outlived its term means the counts are stale.
+//      A warning, not a failure: a build shouldn't break because the calendar moved.
+const thisMonth = new Date().toISOString().slice(0, 7);
+for (const t of timeline) {
+  if (t.upcoming && t.end && t.end < thisMonth) {
+    console.warn(`warning: "${t.role}" (${t.period}) is still flagged upcoming but ended. Remove the flag so the term counts, then update the "N co-op terms" copy.`);
   }
 }
 
