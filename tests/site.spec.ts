@@ -270,6 +270,7 @@ test("pointing at a project scrolls its picture through the page, and leaving pu
 test("on a phone, a project's picture scrolls as it goes by", async ({ page, isMobile }) => {
   test.skip(!isMobile, "a touch screen has no hover");
   await page.goto("/projects");
+  expect(await scrolled(page, "carinfo"), "the first picture starts at its top").toBe(0);
   const picture = page.locator('a.project-row[href="/projects/neighbourhood-today"] .project-thumb');
   const at = async (share: number) => {
     // Put the picture's middle at a share of the window's height, then read it.

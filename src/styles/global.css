@@ -985,7 +985,9 @@ button.shell-kbd {
     [data-scrolls] img {
       animation: scroll-through linear both;
       animation-timeline: --thumb;
-      animation-range: contain 15% contain 85%;
+      /* Not before it is a third of the way up, so the first picture on the page
+         is still at its top when the page opens. */
+      animation-range: contain 35% contain 100%;
     }
   }
 }
