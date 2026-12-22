@@ -1,8 +1,11 @@
 import type { ImageMetadata } from "astro";
 import carinfoHome from "../assets/shots/carinfo-home.webp";
 import carinfoCar from "../assets/shots/carinfo-car.webp";
-import mizanBreakdown from "../assets/shots/mizan-breakdown.webp";
-import mizanLedger from "../assets/shots/mizan-ledger.webp";
+import mizanHome from "../assets/shots/mizan-home.webp";
+import mizanUrdu from "../assets/shots/mizan-urdu.webp";
+import neighbourhoodHome from "../assets/shots/neighbourhood-home.webp";
+import neighbourhoodRankings from "../assets/shots/neighbourhood-rankings.webp";
+import neighbourhoodSort from "../assets/shots/neighbourhood-sort.webp";
 import timevaultTrends from "../assets/shots/timevault-trends.webp";
 import timevaultModels from "../assets/shots/timevault-models.webp";
 
@@ -35,30 +38,53 @@ export const projectShots: Record<string, ProjectShots> = {
         src: carinfoHome,
         label: "home",
         path: "/",
-        alt: "CarInfo home page in dark mode: a search box for make, model, or VIN beside a car silhouette.",
+        alt: "CarInfo home page, black with a green accent: the headline Compare cars with facts you can check, a search box, and a card for the 2026 Toyota RAV4.",
       },
       {
         src: carinfoCar,
         label: "car page",
-        path: "/car/mazda-mx-5-2026-mx-5-manual-6-spd",
-        alt: "CarInfo page for the 2026 Mazda MX-5: engine, combined MPG, estimated value, and running cost, with city and highway MPG bars.",
+        path: "/car/toyota-rav4-2020-rav4-automatic-s8",
+        alt: "CarInfo page for the 2020 Toyota RAV4: fuel use, fuel cost a year, crash rating, complaints, power and recalls, each labelled with its source such as EPA, NHTSA or Transport Canada, or marked as an estimate.",
+      },
+    ],
+  },
+  "neighbourhood-today": {
+    preview: "neighbourhood-home.webp",
+    shots: [
+      {
+        src: neighbourhoodHome,
+        label: "home",
+        path: "/",
+        alt: "Neighbourhood Today home page, laid out like a newspaper: the headline What's happening on your street? above one search box for an address, a bin item or a problem.",
+      },
+      {
+        src: neighbourhoodRankings,
+        label: "rankings",
+        path: "/rankings",
+        alt: "Neighbourhood Today rankings: a map of Toronto's 158 neighbourhoods shaded by median household income, above a ranked table.",
+      },
+      {
+        src: neighbourhoodSort,
+        label: "which bin",
+        path: "/sort",
+        alt: "Neighbourhood Today bin lookup for pizza box: food-soiled boxes go in the Green Bin and clean ones in the Blue Bin, with the City sources listed below.",
       },
     ],
   },
   mizan: {
-    preview: "mizan-breakdown.webp",
+    preview: "mizan-home.webp",
     shots: [
       {
-        src: mizanBreakdown,
-        label: "breakdown",
-        path: "/zakat",
-        alt: "Mizan zakat breakdown: each zakatable asset with its category and amount, adding up to a gross total.",
+        src: mizanHome,
+        label: "home",
+        path: "/",
+        alt: "Mizan home page: How much zakat do I owe?, a start button, and a balance scale weighing example savings against the nisab.",
       },
       {
-        src: mizanLedger,
-        label: "ledger",
-        path: "/assets",
-        alt: "Mizan ledger page: import assets from a CSV statement, or add one by category, value, and hawl start date.",
+        src: mizanUrdu,
+        label: "urdu",
+        path: "/ur",
+        alt: "The same Mizan home page in Urdu, mirrored to read right to left and set in Nastaliq script.",
       },
     ],
   },

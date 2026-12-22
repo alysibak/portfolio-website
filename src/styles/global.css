@@ -904,7 +904,7 @@ button.shell-kbd {
 }
 
 /* Stack lists: plain words with a middle dot between, no pills. */
-.stack-list li + li::before {
+.stack-list li:not(:last-child)::after {
   content: "·";
   margin: 0 0.6ch;
   @apply text-subtle;
@@ -934,49 +934,59 @@ button.shell-kbd {
 /* Work: a plain index. On wide screens the preview sits in the right margin,
    beside the list and aligned with the text column; phones get a picture
    under each project instead. */
-.work-index {
-  @apply relative max-w-xl;
+/* The Work list keeps the page's left edge. On wide screens it runs a little past
+   the text column on the right, to give the screenshots room. */
+.work-list {
+  @apply mx-auto max-w-xl space-y-12;
 }
 
-.work-list > li + li {
-  @apply mt-12;
+.work-row {
+  @apply grid gap-4;
 }
 
-.work-preview {
-  display: none;
+.work-thumb {
+  @apply transition-colors;
 }
 
-@media (min-width: 75rem) {
+.work-row:hover .work-thumb {
+  border-color: rgb(var(--accent));
+}
+
+@media (min-width: 40rem) {
+  .work-row {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    @apply items-start gap-7;
+  }
+
   .work-thumb {
-    display: none;
-  }
-
-  .work-preview {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: calc(100% + 3rem);
-    height: 100%;
-    width: min(24rem, calc(50vw - 18rem - 4.5rem));
-  }
-
-  .work-preview .preview {
-    position: sticky;
-    top: 7rem;
+    margin-top: 0.35rem;
   }
 }
 
-/* Screenshots stay grey until pointed at, on devices that can point. */
+@media (min-width: 64rem) {
+  .work-list {
+    max-width: 44rem;
+    margin-left: calc(50% - 18rem);
+  }
+
+  .work-row {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    @apply gap-9;
+  }
+}
+
+/* The one-colour themes keep screenshots grey until pointed at. */
 @media (hover: hover) {
-  .preview-img,
-  [data-shots] img {
+  [data-crt] .work-thumb,
+  [data-crt] [data-shots] img {
     filter: grayscale(1);
     transition: filter 0.3s ease;
   }
 
-  .work-index[data-hot] .preview-img,
-  [data-shots]:hover img,
-  [data-shots]:focus-within img {
+  [data-crt] .work-row:hover .work-thumb,
+  [data-crt] .work-row:focus-visible .work-thumb,
+  [data-crt] [data-shots]:hover img,
+  [data-crt] [data-shots]:focus-within img {
     filter: none;
   }
 }

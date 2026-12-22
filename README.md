@@ -76,8 +76,8 @@ must be on the allowlist like any other link. Every decision gets an anchor
 
 Screenshots are taken from each app running locally on its seeded or public
 data, saved as WebP in `src/assets/shots/`, and listed in `src/lib/shots.ts`.
-Astro resizes them at build. A project without any (Bystander) shows its
-diagram instead.
+Astro resizes them at build. The first one also sits beside the project on the
+Work page and in its link preview. A project without any (Bystander) shows none.
 
 Project pages show the repository's languages and when it was last pushed to.
 `src/lib/github.ts` asks the GitHub API once per build (set `GITHUB_TOKEN` to

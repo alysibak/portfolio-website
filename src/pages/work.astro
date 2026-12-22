@@ -2,20 +2,15 @@
 import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import ShellHint from "../components/ShellHint.astro";
-import Flow from "../components/Flow.astro";
 import Prompt from "../components/Prompt.astro";
-import { countWord, coursework, liveUrl, projects } from "../lib/data";
+import { countWord, coursework, projects } from "../lib/data";
 import { projectShots } from "../lib/shots";
 
 const count = countWord(projects.length);
 const description = `${count[0].toUpperCase()}${count.slice(1)} projects, each with the problem, the constraints, the decisions and what they cost, and the outcome.`;
 
-// A plain index. On wide screens, the project under the pointer (or keyboard
-// focus) shows its screenshot beside the list; on phones, each has its own.
-const host = (id: string) => {
-  const project = projects.find((p) => p.id === id);
-  return project ? (liveUrl(project) ?? "").replace(/^https?:\/\//, "") : "";
-};
+// A plain list. Each project's first screenshot sits beside it, or under it on
+// phones, so nothing waits behind a hover.
 ---
 
 <Base
@@ -28,14 +23,14 @@ const host = (id: string) => {
     <ShellHint variant="work" />
   </div>
 
-  <div class="work-index mx-auto mt-14" data-work-index>
-    <ol class="work-list" aria-label="Projects">
-      {
-        projects.map((project) => {
-          const shot = projectShots[project.id]?.shots[0];
-          return (
-            <li>
-              <a href={`/work/${project.id}`} class="work-row group block" data-preview={project.id}>
+  <ol class="work-list mt-14" aria-label="Projects">
+    {
+      projects.map((project, i) => {
+        const shot = projectShots[project.id]?.shots[0];
+        return (
+          <li>
+            <a href={`/work/${project.id}`} class="work-row group">
+              <span class="block">
                 <span class="flex items-baseline justify-between gap-4">
                   <span class="text-lg font-medium text-ink transition-colors group-hover:text-accent">
                     <span class="inline-block" transition:name={`project-${project.id}`}>{project.title}</span>
@@ -47,54 +42,24 @@ const host = (id: string) => {
                   {project.context}
                   {project.award && <> · {project.award.split(", ")[0]}</>}
                 </span>
-              </a>
+              </span>
               {shot && (
                 <Picture
                   src={shot.src}
-                  alt={shot.alt}
-                  widths={[480, 768]}
-                  sizes="calc(100vw - 3rem)"
-                  formats={["avif", "webp"]}
-                  loading="lazy"
-                  class="work-thumb mt-4 block h-auto w-full rounded-sm border border-border"
-                />
-              )}
-            </li>
-          );
-        })
-      }
-    </ol>
-
-    <div class="work-preview" aria-hidden="true">
-      {
-        projects.map((project, i) => {
-          const shot = projectShots[project.id]?.shots[0];
-          return (
-            <figure class="preview" data-preview-for={project.id} hidden={i > 0}>
-              {shot ? (
-                <Picture
-                  src={shot.src}
                   alt=""
-                  widths={[480, 768, 1152]}
-                  sizes="26rem"
+                  widths={[480, 768]}
+                  sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 11rem, calc(100vw - 3rem)"
                   formats={["avif", "webp"]}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  class="preview-img block h-auto w-full rounded-sm border border-border"
+                  loading={i < 2 ? "eager" : "lazy"}
+                  class="work-thumb block h-auto w-full rounded-sm border border-border"
                 />
-              ) : (
-                <div class="rounded-sm border border-border px-4 pb-4 pt-0.5">
-                  <Flow project={project} />
-                </div>
               )}
-              <figcaption class="meta mt-2 text-[0.75rem] text-subtle">
-                {shot ? `${host(project.id)}${shot.path}` : "how it fits together"}
-              </figcaption>
-            </figure>
-          );
-        })
-      }
-    </div>
-  </div>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ol>
 
   <div class="mx-auto max-w-xl">
     <section class="mt-20" aria-labelledby="coursework-title">
@@ -119,23 +84,3 @@ const host = (id: string) => {
     <a href="/" class="meta link mt-16 inline-block text-subtle">cd ~<span class="sr-only"> (home)</span></a>
   </div>
 </Base>
-
-<script>
-  // Pointer or focus on a project shows its preview, in colour. Leaving the
-  // list keeps the last preview but fades it back to grey.
-  document.addEventListener("astro:page-load", () => {
-    const index = document.querySelector<HTMLElement>("[data-work-index]");
-    if (!index) return;
-    const show = (id: string) => {
-      index.querySelectorAll<HTMLElement>("[data-preview-for]").forEach((f) => (f.hidden = f.dataset.previewFor !== id));
-      index.dataset.hot = "";
-    };
-    index.querySelectorAll<HTMLElement>("[data-preview]").forEach((row) => {
-      const id = row.dataset.preview!;
-      row.addEventListener("pointerenter", () => show(id));
-      row.addEventListener("focus", () => show(id));
-      row.addEventListener("pointerleave", () => delete index.dataset.hot);
-      row.addEventListener("blur", () => delete index.dataset.hot);
-    });
-  });
-</script>

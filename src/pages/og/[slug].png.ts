@@ -96,6 +96,9 @@ function shotWindow(src: string, id: string): Node {
 }
 
 function card(c: OgCard, shot: string | null): Node {
+  // Beside a screenshot the title has 540px, which a word like "Neighbourhood" overruns at full size.
+  const longestWord = Math.max(...c.title.split(" ").map((w) => w.length));
+  const titleSize = shot && longestWord > 11 ? 62 : 76;
   const nodes = !shot && c.nodes
     ? el(
         "div",
@@ -140,7 +143,7 @@ function card(c: OgCard, shot: string | null): Node {
       shot && c.shot ? shotWindow(shot, c.shot) : null,
       el("div", { flexDirection: "column", ...(shot ? { maxWidth: 540 } : {}) }, [
         el("div", { fontFamily: "JetBrains Mono", fontSize: 26, color: colors.accent }, `aly@portfolio:~$ ${c.command}`),
-        el("div", { fontSize: 76, fontWeight: 600, marginTop: 28, lineHeight: 1.05, letterSpacing: -1 }, c.title),
+        el("div", { fontSize: titleSize, fontWeight: 600, marginTop: 28, lineHeight: 1.05, letterSpacing: -1 }, c.title),
         el("div", { fontSize: 32, color: colors.muted, marginTop: 18, lineHeight: 1.35, maxWidth: shot ? 520 : 980 }, c.subtitle),
         c.detail
           ? el("div", { fontFamily: "JetBrains Mono", fontSize: 22, color: colors.subtle, marginTop: 10, whiteSpace: "nowrap" }, c.detail)

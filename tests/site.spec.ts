@@ -209,6 +209,18 @@ test("project pages say who the author is: contributor on team work", async ({ p
   expect(team.author).toBeUndefined();
 });
 
+test("the Work list shows each project's screenshot without a hover, inside its link", async ({ page }) => {
+  await page.goto("/work");
+  const rows = page.locator(".work-list > li");
+  await expect(rows).toHaveCount(projects.length);
+  for (const id of ["carinfo", "neighbourhood-today", "timevault", "mizan"]) {
+    const thumb = page.locator(`a.work-row[href="/work/${id}"] img`);
+    await thumb.scrollIntoViewIfNeeded();
+    await expect(thumb).toBeVisible();
+    expect(await thumb.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
+  }
+});
+
 test("screenshot tabs switch the picture", async ({ page }) => {
   await page.goto("/work/carinfo");
   const shots = page.locator("[data-shots]");
