@@ -97,7 +97,10 @@ export type TimelineEntry = {
   role: string;
   org: string;
   note?: string;
-  /** Resume detail for paid roles: stack and bullets, as general as the resume. */
+  /**
+   * Detail for paid roles: stack and bullets, as general as the resume. Strongest
+   * first, because the Experience page shows only the first three.
+   */
   stack?: string[];
   bullets?: string[];
   current?: boolean;
@@ -197,7 +200,7 @@ export const projects: Project[] = [
     },
     diagram: {
       flow: [
-        { label: "EPA + NHTSA data", owned: false },
+        { label: "EPA, NRCan, NHTSA data", owned: false },
         { label: "Import + validator", owned: true },
         { label: "Trust labels", owned: true, key: true },
         { label: "Search + car pages", owned: true },
@@ -827,11 +830,11 @@ export const timeline: TimelineEntry[] = [
     note: "Full-stack development on municipal government software.",
     stack: ["C#", "ASP.NET Core", "TypeScript", "SQL Server", "Azure"],
     bullets: [
-      "Developed full-stack features from user interface through to database",
       "Built features for a multi-tenant platform shared by several municipalities, keeping each organization's data separate",
       "Built mobile-friendly field tools and real-time collaboration features",
-      "Designed data models built for auditing and long-term record keeping",
       "Wrote automated end-to-end tests that run before every release",
+      "Developed full-stack features from user interface through to database",
+      "Designed data models built for auditing and long-term record keeping",
       "Diagnosed and fixed critical bugs by systematically ruling out causes against the source",
       "Contributed to security reviews and raised design questions with leadership",
     ],
@@ -855,11 +858,11 @@ export const timeline: TimelineEntry[] = [
     note: "Full-stack development on a cloud-based inspection platform.",
     stack: ["Python", "React", "TypeScript", "PostgreSQL", "AWS"],
     bullets: [
-      "Built and maintained features across the backend, frontend and cloud infrastructure",
       "Improved data pipeline and database performance, cutting processing time from days to minutes",
-      "Investigated and resolved production issues spanning multiple services",
-      "Strengthened access control in backend services",
       "Automated deployment work, later adopted across all client deployments",
+      "Investigated and resolved production issues spanning multiple services",
+      "Built and maintained features across the backend, frontend and cloud infrastructure",
+      "Strengthened access control in backend services",
       "Built internal dashboards and bulk-data tools that cut manual work for staff",
       "Took a leading role in release work, from feature tickets to end-to-end testing",
     ],
@@ -1026,7 +1029,7 @@ function resumeText() {
 }
 
 export const navLinks = [
-  { label: "Work", href: "/work" },
+  { label: "Projects", href: "/projects" },
   { label: "Experience", href: "/experience" },
   { label: "Resume", href: "/resume" },
 ] as const;
@@ -1058,7 +1061,7 @@ export const commandOutputs = {
 
   whoami         who I am
   ls             list sections
-  cd <dir>       go to a page: cd work, cd carinfo, cd ~
+  cd <dir>       go to a page: cd projects, cd ~
   cat <name>     read a case study, or 'cat resume'
   grep <tech>    projects that use a technology
   ping <name>    check a live project answers
@@ -1074,7 +1077,7 @@ export const commandOutputs = {
 also: pwd tree uptime fortune cowsay diff history date echo
 pipes: cat resume | grep react   fortune | cowsay
 
-keys: g w  work        g e  experience
+keys: g p  projects    g e  experience
       g r  resume      g h  home
       ctrl k  search   / or ~  this shell
 

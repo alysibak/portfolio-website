@@ -13,7 +13,8 @@ import Console from "../components/Console";
 import Palette from "../components/Palette";
 import DevToolsEgg from "../components/DevToolsEgg.astro";
 import { projects, site } from "../lib/data";
-import { ogCardFor } from "../lib/og";
+import { ogCardFor, type OgCard } from "../lib/og";
+import { publishedPosts } from "../lib/bug-log";
 
 interface Props {
   title?: string;
@@ -22,12 +23,17 @@ interface Props {
   center?: boolean;
   /** Extra structured data for this page, as a schema.org object. */
   jsonLd?: Record<string, unknown>;
+  /** The link-preview card, when it isn't one of the fixed pages'. */
+  card?: OgCard;
 }
 
-const { title = "Aly Sibak", description = site.description, center = false, jsonLd } = Astro.props;
+const { title = "Aly Sibak", description = site.description, center = false, jsonLd, card } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
-const ogCard = ogCardFor(Astro.url.pathname);
+const ogCard = card ?? ogCardFor(Astro.url.pathname);
 const ogImage = new URL(`/og/${ogCard.slug}.png`, Astro.site ?? Astro.url).href;
+
+// For Ctrl+K, which runs in the browser and can't read the content collection.
+const posts = (await publishedPosts()).map((p) => ({ id: p.id, title: p.data.title }));
 
 // Tells search engines who this site is about. Home page only.
 const person =
@@ -124,14 +130,15 @@ const person =
     )}
 
     <Console client:idle transition:persist />
-    <Palette client:idle transition:persist />
+    <Palette client:idle transition:persist posts={posts} />
     <DevToolsEgg />
     <script>
       import { navigate } from "astro:transitions/client";
 
-      // Keyboard shortcuts: g then w/e/r/h goes to a page, like a mail client.
+      // Keyboard shortcuts: g then p/e/r/h goes to a page, like a mail client.
+      // (g w still works, from when the projects page was called Work.)
       // The Konami code turns the site into a green phosphor terminal.
-      const GO: Record<string, string> = { h: "/", w: "/work", e: "/experience", r: "/resume" };
+      const GO: Record<string, string> = { h: "/", p: "/projects", w: "/projects", e: "/experience", r: "/resume" };
       const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
       let gAt = 0;
       let konami = 0;

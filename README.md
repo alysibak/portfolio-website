@@ -3,8 +3,8 @@
 Personal portfolio for Aly Sibak. Built with [Astro](https://astro.build), styled with
 Tailwind, deployed as a static site on Vercel.
 
-Home, Work (with a page per project), Experience, and Resume, all rendered from one
-content file, plus an interactive shell.
+Home, Projects (with a page each), Experience, and Resume, all rendered from one
+content file, plus bug write-ups in Markdown and an interactive shell.
 
 ## Getting started
 
@@ -29,7 +29,8 @@ Open [http://localhost:4321](http://localhost:4321).
 
 ```
 src/
-  pages/          index, work, experience, resume  (file-based routes)
+  pages/          index, projects, experience, resume, bug-log  (file-based routes)
+  content/bug-log/  one Markdown file per bug write-up
   layouts/        Base.astro — <head>, nav, footer, console mount
   components/     Nav, Footer, ShellHint, DevToolsEgg, Console.tsx, and the
                   visuals: Flow, BugChart, AwardBadge,
@@ -77,7 +78,15 @@ must be on the allowlist like any other link. Every decision gets an anchor
 Screenshots are taken from each app running locally on its seeded or public
 data, saved as WebP in `src/assets/shots/`, and listed in `src/lib/shots.ts`.
 Astro resizes them at build. The first one also sits beside the project on the
-Work page and in its link preview. A project without any (Bystander) shows none.
+Projects page and in its link preview. A project without any shows none.
+
+## Bug write-ups
+
+Each file in `src/content/bug-log/` is a post at `/bug-log/<file name>`. It stays
+out of the build until its `draft` is `false`. Once one is published, `bug.log`
+appears on the home menu, and the post is linked from the Projects page, from its
+project's "The bug" section, and in Ctrl+K. The content check reads published
+posts too, so their links have to be on the allowlist.
 
 Project pages show the repository's languages and when it was last pushed to.
 `src/lib/github.ts` asks the GitHub API once per build (set `GITHUB_TOKEN` to
@@ -98,11 +107,12 @@ visits. Commands and links in the output are clickable. Links like
 `/?cmd=cat+carinfo` open the shell and run a command.
 
 Keys: <kbd>Ctrl</kbd>+<kbd>K</kbd> opens site search; <kbd>g</kbd> then
-<kbd>w</kbd>, <kbd>e</kbd>, <kbd>r</kbd>, or <kbd>h</kbd> goes to Work,
+<kbd>p</kbd>, <kbd>e</kbd>, <kbd>r</kbd>, or <kbd>h</kbd> goes to Projects,
 Experience, Resume, or home. There's also a Konami code.
 
 ## Deployment
 
 Vercel builds from `main` using `@astrojs/vercel`. Redirects for retired
-routes (`/projects`, `/skills`, `/contact`, and the old resume PDF) live in
-`vercel.json`, along with the security headers.
+routes (`/work`, `/skills`, `/contact`, and the old resume PDF) live in
+`vercel.json`, along with the security headers. The Projects page was at `/work`
+until December 2026, so its redirects need to stay.

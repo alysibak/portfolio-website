@@ -27,7 +27,7 @@ function matches(item: Item, query: string) {
     .every((word) => hay.includes(word));
 }
 
-export default function Palette() {
+export default function Palette({ posts = [] }: { posts?: { id: string; title: string }[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -50,7 +50,7 @@ export default function Palette() {
   const items = useMemo<Item[]>(
     () => [
       { id: "home", label: "Home", hint: "/", group: "Pages", keywords: "start whoami", run: () => navigate("/") },
-      { id: "work", label: "Work", hint: "/work", group: "Pages", keywords: "projects case studies", run: () => navigate("/work") },
+      { id: "projects", label: "Projects", hint: "/projects", group: "Pages", keywords: "work case studies", run: () => navigate("/projects") },
       {
         id: "experience",
         label: "Experience",
@@ -67,13 +67,21 @@ export default function Palette() {
         keywords: "cv skills education",
         run: () => navigate("/resume"),
       },
+      ...posts.map<Item>((p) => ({
+        id: `post-${p.id}`,
+        label: p.title,
+        hint: "bug.log",
+        group: "Pages",
+        keywords: "bugs debugging write-up",
+        run: () => navigate(`/bug-log/${p.id}`),
+      })),
       ...projects.map<Item>((p) => ({
         id: `project-${p.id}`,
         label: p.title,
         hint: p.tagline,
         group: "Projects",
         keywords: p.stack.join(" "),
-        run: () => navigate(`/work/${p.id}`),
+        run: () => navigate(`/projects/${p.id}`),
       })),
       // Each project's decisions, found by what they're about and opened at that spot.
       ...projects.flatMap((p) =>
@@ -83,7 +91,7 @@ export default function Palette() {
           hint: p.title,
           group: "Decisions",
           keywords: "",
-          run: () => navigate(`/work/${p.id}#${decisionId(d.title)}`),
+          run: () => navigate(`/projects/${p.id}#${decisionId(d.title)}`),
         }))
       ),
       {
@@ -138,7 +146,7 @@ export default function Palette() {
       {
         id: "keys",
         label: "Keyboard shortcuts",
-        hint: "g w · g e · g r · g h · / · ctrl k",
+        hint: "g p · g e · g r · g h · / · ctrl k",
         group: "Actions",
         keywords: "keys hotkeys help",
         // The shell opens on its help, which lists the keys.
@@ -160,7 +168,7 @@ export default function Palette() {
       { id: "github", label: "GitHub", hint: "github.com/alysibak", group: "Actions", keywords: "code source", run: () => openTab(site.github) },
       { id: "linkedin", label: "LinkedIn", hint: "opens in a new tab", group: "Actions", keywords: "profile", run: () => openTab(site.linkedin) },
     ],
-    []
+    [posts]
   );
 
   // Decisions would crowd the list before anything is typed, so they wait for two letters.

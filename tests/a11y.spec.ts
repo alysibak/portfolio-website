@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 // Automated accessibility checks (contrast, labels, landmarks, ARIA) on every
 // page, in each theme. Catches regressions, not everything a person would.
-const pages = ["/", "/work", "/experience", "/resume", "/work/carinfo", "/work/neighbourhood-today", "/work/bystander", "/work/timevault", "/work/mizan"];
+const pages = ["/", "/projects", "/experience", "/resume", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
 const themes = ["light", "dark", "green", "amber"] as const;
 
 for (const theme of themes) {
@@ -33,6 +33,13 @@ for (const path of pages) {
     await page.waitForLoadState("networkidle");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, "page scrolls sideways at 320px").toBeLessThanOrEqual(0);
+    const overlap = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll(".site-header a, .site-header button")]
+        .filter((el) => (el as HTMLElement).offsetParent)
+        .map((el) => el.getBoundingClientRect());
+      return boxes.some((box, i) => i > 0 && box.left < boxes[i - 1].right);
+    });
+    expect(overlap, "menu items overlap at 320px").toBe(false);
   });
 }
 
@@ -45,7 +52,7 @@ for (const path of pages) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     await expect(page.locator("h1").first()).toBeVisible();
-    for (const name of ["Work", "Experience", "Resume"]) {
+    for (const name of ["Projects", "Experience", "Resume"]) {
       await expect(page.getByRole("link", { name, exact: true }).first()).toBeVisible();
     }
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);

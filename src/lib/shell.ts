@@ -47,7 +47,7 @@ export const SUGGESTIONS = [
   "whoami",
   "cat resume",
   ...projectIds.map((id) => `cat ${id}`),
-  "cd work",
+  "cd projects",
   "cd experience",
   "cd resume",
   "git log",
@@ -93,34 +93,45 @@ export type ExecuteResult = {
   navigate?: string;
 };
 
-/** "/work/carinfo" -> "~/work/carinfo", as a prompt shows it. */
+/** "/projects/carinfo" -> "~/projects/carinfo", as a prompt shows it. */
 export function promptPath(pathname: string): string {
   const clean = pathname.replace(/\/+$/, "");
   return clean ? `~${clean}` : "~";
 }
+
+/** The projects directory was called work/ until December 2026. The old name still resolves. */
+const OLD_NAME = /^work(\/|$)/;
 
 /** Where `cd <arg>` goes from `cwd`, or null if there's no such page. */
 export function resolveCd(cwd: string, arg: string): string | null {
   const here = cwd.replace(/\/+$/, "") || "/";
   let target = arg.trim().toLowerCase();
   if (!target || target === "~" || target === "/" || target === "~/") return "/";
-  if (target === "..") return here.split("/").slice(0, -1).join("/") || "/";
   if (target === ".") return here;
   target = target.replace(/^~?\//, "").replace(/\/+$/, "").replace(/\.md$/, "");
-  // From inside a project, ../mizan is a sibling.
-  if (target.startsWith("../") && here.startsWith("/work/")) target = `work/${target.slice(3)}`;
-  target = target.replace(/^projects(\/|$)/, "work$1");
-  if (target === "work" || target === "experience" || target === "resume") return `/${target}`;
-  const id = target.replace(/^work\//, "");
-  if (getProject(id)) return `/work/${id}`;
+  // Each .. steps up from here: ../mizan is beside a project, ../bug-log beside projects/.
+  if (target.startsWith("..")) {
+    const at = here.split("/").filter(Boolean);
+    for (const part of target.split("/")) {
+      if (part === "..") at.pop();
+      else at.push(part);
+    }
+    if (at.length === 0) return "/";
+    target = at.join("/");
+  }
+  target = target.replace(OLD_NAME, "projects$1");
+  if (target === "bug.log") target = "bug-log";
+  if (["projects", "experience", "resume", "bug-log"].includes(target)) return `/${target}`;
+  const id = target.replace(/^projects\//, "");
+  if (getProject(id)) return `/projects/${id}`;
   return null;
 }
 
-const CD_TARGETS = ["work/", "experience/", "resume", "..", "~", ...projectIds];
+const CD_TARGETS = ["projects/", "experience/", "bug-log/", "resume", "..", "~", ...projectIds];
 
 function tree(): string {
   const rows = projects.map((p, i) => `│   ${i === projects.length - 1 ? "└──" : "├──"} ${p.id}`);
-  return ["~", "├── work/", ...rows, "├── experience/", "└── resume.md", "", `2 directories, ${projects.length + 1} files`].join("\n");
+  return ["~", "├── projects/", ...rows, "├── experience/", "├── bug-log/", "└── resume.md", "", `3 directories, ${projects.length + 1} files`].join("\n");
 }
 
 function uptime(now: Date): string {
@@ -175,11 +186,12 @@ function longListing(path: string): string {
     ].join("\n");
   }
   return [
-    "total 6",
+    "total 7",
     row("drwxr-xr-x", "staff", "", "."),
     row("-rw-r--r--", "staff", "", ".plan"),
-    row("drwxr-xr-x", "staff", "", "work/"),
+    row("drwxr-xr-x", "staff", "", "projects/"),
     row("drwxr-xr-x", "staff", "", "experience/"),
+    row("drwxr-xr-x", "staff", "", "bug-log/"),
     row("-rw-r--r--", "staff", "", "resume.md"),
     row("-rw-r--r--", "staff", "", "contact"),
   ].join("\n");
@@ -249,7 +261,7 @@ function applyFilter(text: string, stage: string): { text: string } | { error: s
 }
 
 function normalizeProjectArg(arg: string): string {
-  return arg.toLowerCase().replace(/\.case$/, "").trim();
+  return arg.toLowerCase().replace(/\.(case|md)$/, "").trim();
 }
 
 export function getCompletion(input: string): string | null {
@@ -363,9 +375,8 @@ export function executeCommand(
     case "ls": {
       const named = parts.slice(1).filter((p) => !p.startsWith("-")).join(" ");
       const long = parts.slice(1).some((p) => /^-\w*l/.test(p));
-      let path = named.toLowerCase().replace(/^~?\//, "").replace(/\/$/, "");
-      if (!path && cwd.startsWith("/work")) path = "projects";
-      if (path === "work") path = "projects";
+      let path = named.toLowerCase().replace(/^(?:~?\/|\.\.\/)/, "").replace(/\/$/, "").replace(OLD_NAME, "projects$1");
+      if (!path && cwd.startsWith("/projects")) path = "projects";
       if (long && (!path || path === "projects")) {
         lines.push({ type: "output", text: longListing(path) });
       } else if (!path) {
@@ -376,6 +387,8 @@ export function executeCommand(
         lines.push({ type: "output", text: commandOutputs.lsExperience });
       } else if (path === "contact") {
         lines.push({ type: "output", text: commandOutputs.lsContact });
+      } else if (path === "bug-log") {
+        lines.push({ type: "output", text: "bugs i found in my own projects, written up. (try 'cd bug-log')" });
       } else if (path.startsWith("projects/")) {
         const id = normalizeProjectArg(path.replace("projects/", ""));
         if (getProject(id)) {

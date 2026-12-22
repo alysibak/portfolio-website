@@ -2,8 +2,12 @@
 import Base from "../layouts/Base.astro";
 import ShellHint from "../components/ShellHint.astro";
 import { navLinks, site } from "../lib/data";
+import { publishedPosts } from "../lib/bug-log";
 
 const [first, ...rest] = site.name.split(" ");
+// bug.log joins the menu once there's something published in it. It stays out of
+// the top bar, which has no room for a fourth page beside the path or on a phone.
+const links = [...navLinks, ...((await publishedPosts()).length ? [{ label: "bug.log", href: "/bug-log" }] : [])];
 ---
 
 <Base title={`${site.name} · Software developer co-op`} center>
@@ -32,7 +36,7 @@ const [first, ...rest] = site.name.split(" ");
       </div>
 
       <nav aria-label="Site" class="print-line meta mt-10 flex flex-col gap-2.5 text-muted" style="--i:5">
-        {navLinks.map((link) => (
+        {links.map((link) => (
           <a href={link.href} class:list={["w-fit", link.href === site.resume ? "link-accent" : "link"]}>{link.label}</a>
         ))}
       </nav>

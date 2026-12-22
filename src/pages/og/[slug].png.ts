@@ -4,7 +4,8 @@ import satori from "satori";
 import sharp from "sharp";
 import { Resvg } from "@resvg/resvg-js";
 import { getProject, liveUrl, site } from "../../lib/data";
-import { ogCards, type OgCard } from "../../lib/og";
+import { bugLogCard, ogCards, postCard, type OgCard } from "../../lib/og";
+import { publishedPosts } from "../../lib/bug-log";
 import { projectShots } from "../../lib/shots";
 
 // Link-preview images, drawn at build time from the same content as the pages.
@@ -193,7 +194,11 @@ function card(c: OgCard, shot: string | null): Node {
   );
 }
 
-export const getStaticPaths: GetStaticPaths = () => ogCards.map((c) => ({ params: { slug: c.slug }, props: { card: c } }));
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await publishedPosts();
+  const cards = posts.length ? [...ogCards, bugLogCard, ...posts.map(postCard)] : ogCards;
+  return cards.map((c) => ({ params: { slug: c.slug }, props: { card: c } }));
+};
 
 export const GET: APIRoute = async ({ props }) => {
   const fonts = await Promise.all([

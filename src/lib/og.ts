@@ -29,10 +29,10 @@ export const ogCards: OgCard[] = [
     stats: highlights.map((h) => ({ value: h.value.toLocaleString("en-US") + (h.suffix ?? ""), label: h.label })),
   },
   {
-    slug: "work",
-    path: "/work",
+    slug: "projects",
+    path: "/projects",
     command: "ls projects/",
-    title: "Selected work",
+    title: "Projects",
     subtitle: "Each project: the problem, the constraints, the decisions, and what they cost.",
     chips: projects.map((p) => p.title),
   },
@@ -57,8 +57,8 @@ export const ogCards: OgCard[] = [
     chips: [`${countTerms("co-op")} co-op terms`, "3 courses taught", `${projects.length} projects`],
   },
   ...projects.map((p) => ({
-    slug: `work-${p.id}`,
-    path: `/work/${p.id}`,
+    slug: `projects-${p.id}`,
+    path: `/projects/${p.id}`,
     command: `cat ${p.id}`,
     title: p.title,
     subtitle: p.tagline,
@@ -66,6 +66,24 @@ export const ogCards: OgCard[] = [
     shot: p.id,
   })),
 ];
+
+/** bug.log's own card, and one per post. Posts live in the content collection, not in data.ts. */
+export const bugLogCard: OgCard = {
+  slug: "bug-log",
+  path: "/bug-log",
+  command: "ls bug-log/",
+  title: "bug.log",
+  subtitle: "Bugs I found in my own projects, and how I found them.",
+};
+
+export const postCard = (post: { id: string; data: { title: string; summary: string; project: string } }): OgCard => ({
+  slug: `bug-log-${post.id}`,
+  path: `/bug-log/${post.id}`,
+  command: "cat bug.log",
+  title: post.data.title,
+  subtitle: post.data.summary,
+  chips: projects.filter((p) => p.id === post.data.project).map((p) => p.title),
+});
 
 /** The card for a path, falling back to the home card. */
 export function ogCardFor(pathname: string): OgCard {

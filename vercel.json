@@ -4,8 +4,13 @@
   "installCommand": "npm install",
   "redirects": [
     {
-      "source": "/projects",
-      "destination": "/work",
+      "source": "/work",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/work/:path(.*)",
+      "destination": "/projects/:path",
       "permanent": true
     },
     {

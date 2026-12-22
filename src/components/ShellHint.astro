@@ -1,6 +1,6 @@
 ---
 interface Props {
-  variant?: "home" | "work" | "page";
+  variant?: "home" | "projects" | "page";
 }
 
 const { variant = "page" } = Astro.props;
@@ -23,7 +23,7 @@ const { variant = "page" } = Astro.props;
         </span>{" "}
         then try <span class="text-accent">help</span> or <span class="text-accent">cat carinfo</span>.
       </p>
-    ) : variant === "work" ? (
+    ) : variant === "projects" ? (
       <p>
         Every case study is also in the shell.{" "}
         <span class="hint-keys">

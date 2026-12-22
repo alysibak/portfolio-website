@@ -3,9 +3,11 @@ import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import ShellHint from "../components/ShellHint.astro";
 import Prompt from "../components/Prompt.astro";
+import { publishedPosts } from "../lib/bug-log";
 import { countWord, coursework, projects } from "../lib/data";
 import { projectShots } from "../lib/shots";
 
+const posts = await publishedPosts();
 const count = countWord(projects.length);
 const description = `${count[0].toUpperCase()}${count.slice(1)} projects, each with the problem, the constraints, the decisions and what they cost, and the outcome.`;
 
@@ -14,22 +16,22 @@ const description = `${count[0].toUpperCase()}${count.slice(1)} projects, each w
 ---
 
 <Base
-  title="Selected work, Aly Sibak"
+  title="Projects, Aly Sibak"
   description={description}
 >
   <div class="mx-auto max-w-xl">
-    <Prompt cmd="ls work/" />
-    <h1 class="md-h1 mt-3">Selected work</h1>
-    <ShellHint variant="work" />
+    <Prompt cmd="ls projects/" />
+    <h1 class="md-h1 mt-3">Projects</h1>
+    <ShellHint variant="projects" />
   </div>
 
-  <ol class="work-list mt-14" aria-label="Projects">
+  <ol class="project-list mt-14" aria-label="Projects">
     {
       projects.map((project, i) => {
         const shot = projectShots[project.id]?.shots[0];
         return (
           <li>
-            <a href={`/work/${project.id}`} class="work-row group">
+            <a href={`/projects/${project.id}`} class="project-row group">
               <span class="block">
                 <span class="flex items-baseline justify-between gap-4">
                   <span class="text-lg font-medium text-ink transition-colors group-hover:text-accent">
@@ -51,7 +53,7 @@ const description = `${count[0].toUpperCase()}${count.slice(1)} projects, each w
                   sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 11rem, calc(100vw - 3rem)"
                   formats={["avif", "webp"]}
                   loading={i < 2 ? "eager" : "lazy"}
-                  class="work-thumb block h-auto w-full rounded-sm border border-border"
+                  class="project-thumb block h-auto w-full rounded-sm border border-border"
                 />
               )}
             </a>
@@ -62,8 +64,25 @@ const description = `${count[0].toUpperCase()}${count.slice(1)} projects, each w
   </ol>
 
   <div class="mx-auto max-w-xl">
+    {
+      posts.length > 0 && (
+        <section class="mt-20" aria-labelledby="bug-log-title">
+          <Prompt path="~/projects" cmd="ls ../bug-log/" />
+          <h2 id="bug-log-title" class="md-h2 mt-3">Bugs, written up</h2>
+          <ul class="mt-3 space-y-4">
+            {posts.slice(0, 3).map((post) => (
+              <li>
+                <a href={`/bug-log/${post.id}`} class="link leading-relaxed">{post.data.title}</a>
+                <p class="mt-1 leading-relaxed text-muted">{post.data.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
     <section class="mt-20" aria-labelledby="coursework-title">
-      <Prompt path="~/work" cmd="ls coursework/" />
+      <Prompt path="~/projects" cmd="ls coursework/" />
       <h2 id="coursework-title" class="md-h2 mt-3">{coursework.title}</h2>
       <ul class="mt-3 space-y-1 leading-relaxed text-muted">
         {coursework.items.map((item) => <li>{item}</li>)}

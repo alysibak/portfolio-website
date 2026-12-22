@@ -1,4 +1,5 @@
 import type { ImageMetadata } from "astro";
+import bystanderHome from "../assets/shots/bystander-home.webp";
 import carinfoHome from "../assets/shots/carinfo-home.webp";
 import carinfoCar from "../assets/shots/carinfo-car.webp";
 import mizanHome from "../assets/shots/mizan-home.webp";
@@ -85,6 +86,17 @@ export const projectShots: Record<string, ProjectShots> = {
         label: "urdu",
         path: "/ur",
         alt: "The same Mizan home page in Urdu, mirrored to read right to left and set in Nastaliq script.",
+      },
+    ],
+  },
+  bystander: {
+    preview: "bystander-home.webp",
+    shots: [
+      {
+        src: bystanderHome,
+        label: "home",
+        path: "/",
+        alt: "Bystander home screen: the logo, the line AI emergency handoff in seconds, and one large red button, Start Emergency Analysis.",
       },
     ],
   },

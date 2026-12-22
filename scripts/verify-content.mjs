@@ -104,6 +104,15 @@ const content = {
 };
 const allStrings = collectStrings(content, "content");
 
+// Published write-ups are Markdown files, not data.ts, but they make claims too,
+// so every rule below reads them as well.
+const postsDir = new URL("../src/content/bug-log/", import.meta.url);
+const publishedPosts = readdirSync(postsDir)
+  .filter((f) => f.endsWith(".md"))
+  .map((f) => ({ id: f.replace(/\.md$/, ""), text: readFileSync(new URL(f, postsDir), "utf-8") }))
+  .filter((p) => /^draft:\s*false\s*$/m.test(p.text));
+for (const p of publishedPosts) allStrings.push([`bug-log/${p.id}.md`, p.text]);
+
 // 1. ownership is mandatory on team projects.
 for (const p of projects) {
   if (p.role === "team" && !p.ownership?.trim()) {
@@ -260,6 +269,29 @@ for (const p of projects) {
   const live = p.links.find((l) => l.label === "Live")?.href;
   if (live && !csp.includes(new URL(live).origin)) {
     fail("csp", `vercel.json CSP connect-src is missing ${new URL(live).origin} (live site for "${p.id}").`);
+  }
+}
+
+// 14b. A redirect that starts at a real page hides that page, and one that ends
+//      nowhere is a dead link. The project pages were at /work until December
+//      2026, so links shared before then have to keep landing on them.
+const routes = new Set([
+  "/",
+  "/projects",
+  "/experience",
+  "/resume",
+  ...projects.map((p) => `/projects/${p.id}`),
+  ...(publishedPosts.length ? ["/bug-log", ...publishedPosts.map((p) => `/bug-log/${p.id}`)] : []),
+]);
+for (const { source, destination } of vercelConfig.redirects ?? []) {
+  if (routes.has(source)) fail("redirects", `vercel.json redirects ${source}, which is a real page.`);
+  if (!destination.includes(":") && !routes.has(destination)) {
+    fail("redirects", `vercel.json sends ${source} to ${destination}, which isn't a page.`);
+  }
+}
+for (const [source, destination] of [["/work", "/projects"], ["/work/:path(.*)", "/projects/:path"]]) {
+  if (!vercelConfig.redirects?.some((r) => r.source === source && r.destination === destination)) {
+    fail("redirects", `vercel.json no longer sends ${source} to ${destination}. Old links to the project pages would break.`);
   }
 }
 

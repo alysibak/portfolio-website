@@ -484,7 +484,12 @@ button.shell-kbd {
 }
 
 .prose-log h2 {
-  @apply mt-10 text-[1.0625rem] font-medium text-ink;
+  font-family: var(--font-mono);
+  @apply mt-12 text-[0.875rem] font-medium text-accent;
+}
+
+.prose-log a {
+  @apply text-ink underline decoration-subtle/60 underline-offset-4 transition-colors hover:text-accent;
 }
 
 .prose-log pre {
@@ -531,7 +536,8 @@ button.shell-kbd {
   [data-open-palette],
   .replay-controls,
   .dot-grid::before,
-  nav[aria-label="More projects"] {
+  nav[aria-label="More projects"],
+  nav[aria-label="Where next"] {
     display: none !important;
   }
 
@@ -774,7 +780,8 @@ button.shell-kbd {
 }
 
 .md-h1::before,
-.md-h2::before {
+.md-h2::before,
+.prose-log h2::before {
   font-family: var(--font-mono);
   font-weight: 400;
   @apply text-subtle;
@@ -790,7 +797,8 @@ button.shell-kbd {
   @apply text-[0.875rem] font-medium text-accent;
 }
 
-.md-h2::before {
+.md-h2::before,
+.prose-log h2::before {
   content: "## ";
   content: "## " / "";
 }
@@ -934,42 +942,42 @@ button.shell-kbd {
 /* Work: a plain index. On wide screens the preview sits in the right margin,
    beside the list and aligned with the text column; phones get a picture
    under each project instead. */
-/* The Work list keeps the page's left edge. On wide screens it runs a little past
+/* The projects list keeps the page's left edge. On wide screens it runs a little past
    the text column on the right, to give the screenshots room. */
-.work-list {
+.project-list {
   @apply mx-auto max-w-xl space-y-12;
 }
 
-.work-row {
+.project-row {
   @apply grid gap-4;
 }
 
-.work-thumb {
+.project-thumb {
   @apply transition-colors;
 }
 
-.work-row:hover .work-thumb {
+.project-row:hover .project-thumb {
   border-color: rgb(var(--accent));
 }
 
 @media (min-width: 40rem) {
-  .work-row {
+  .project-row {
     grid-template-columns: minmax(0, 1fr) 11rem;
     @apply items-start gap-7;
   }
 
-  .work-thumb {
+  .project-thumb {
     margin-top: 0.35rem;
   }
 }
 
 @media (min-width: 64rem) {
-  .work-list {
+  .project-list {
     max-width: 44rem;
     margin-left: calc(50% - 18rem);
   }
 
-  .work-row {
+  .project-row {
     grid-template-columns: minmax(0, 1fr) 15rem;
     @apply gap-9;
   }
@@ -977,14 +985,14 @@ button.shell-kbd {
 
 /* The one-colour themes keep screenshots grey until pointed at. */
 @media (hover: hover) {
-  [data-crt] .work-thumb,
+  [data-crt] .project-thumb,
   [data-crt] [data-shots] img {
     filter: grayscale(1);
     transition: filter 0.3s ease;
   }
 
-  [data-crt] .work-row:hover .work-thumb,
-  [data-crt] .work-row:focus-visible .work-thumb,
+  [data-crt] .project-row:hover .project-thumb,
+  [data-crt] .project-row:focus-visible .project-thumb,
   [data-crt] [data-shots]:hover img,
   [data-crt] [data-shots]:focus-within img {
     filter: none;

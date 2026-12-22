@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { projects } from "../src/lib/data";
+import { projects, timeline } from "../src/lib/data";
 
-const pages = ["/", "/work", "/experience", "/resume", "/work/carinfo", "/work/neighbourhood-today", "/work/bystander", "/work/timevault", "/work/mizan"];
+const pages = ["/", "/projects", "/experience", "/resume", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
 
 for (const path of pages) {
   test(`${path} renders cleanly`, async ({ page }) => {
@@ -17,9 +17,9 @@ for (const path of pages) {
 }
 
 test("unknown pages get the 404 with a suggestion", async ({ page }) => {
-  const res = await page.goto("/work/carinf");
+  const res = await page.goto("/projects/carinf");
   expect(res?.status()).toBe(404);
-  await expect(page.locator("[data-suggest-list]")).toContainText("/work/carinfo");
+  await expect(page.locator("[data-suggest-list]")).toContainText("/projects/carinfo");
 });
 
 test("the shell opens and runs a command", async ({ page, isMobile }) => {
@@ -87,7 +87,7 @@ test("the resume prints on one page", async ({ page, isMobile }) => {
 });
 
 test("the theme choice survives navigation", async ({ page }) => {
-  await page.goto("/work");
+  await page.goto("/projects");
   const before = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
   await page.locator(".site-header [data-theme-toggle]").click();
   const after = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
@@ -104,11 +104,11 @@ test("Ctrl+K finds a project by technology", async ({ page, isMobile }) => {
   await expect(page.getByRole("combobox")).toBeFocused();
   await page.keyboard.type("flask");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/work\/timevault/);
+  await expect(page).toHaveURL(/\/projects\/timevault/);
 });
 
 test("the TimeVault demo tells 401 from 403", async ({ page }) => {
-  await page.goto("/work/timevault");
+  await page.goto("/projects/timevault");
   const code = page.locator("[data-code]");
   await expect(code).toHaveText("403");
   await page.locator(".switch-row", { hasText: "Valid token" }).click();
@@ -116,11 +116,41 @@ test("the TimeVault demo tells 401 from 403", async ({ page }) => {
 });
 
 test("cd in the shell goes to a page and the prompt follows", async ({ page }) => {
-  await page.goto("/?cmd=cd%20work");
-  await expect(page).toHaveURL(/\/work$/);
-  await page.goto("/work/carinfo?cmd=pwd");
-  await expect(page.locator("[data-console-open] pre").last()).toHaveText("/home/aly/work/carinfo");
-  await expect(page.getByLabel("Console input").locator("xpath=../..")).toContainText("~/work/carinfo$");
+  await page.goto("/?cmd=cd%20projects");
+  await expect(page).toHaveURL(/\/projects$/);
+  await page.goto("/projects/carinfo?cmd=pwd");
+  await expect(page.locator("[data-console-open] pre").last()).toHaveText("/home/aly/projects/carinfo");
+  await expect(page.getByLabel("Console input").locator("xpath=../..")).toContainText("~/projects/carinfo$");
+});
+
+// The projects page was called Work until December 2026. Addresses under /work are
+// redirected by vercel.json; the shell keeps its own old name working.
+test("the shell still understands the old name, work", async ({ page }) => {
+  await page.goto("/?cmd=cd%20work%2Fmizan");
+  await expect(page).toHaveURL(/\/projects\/mizan$/);
+  await page.goto("/?cmd=ls%20work");
+  await expect(page.locator("[data-console-open] pre").last()).toContainText("carinfo");
+});
+
+// Pages show the command that "printed" them. Typing that command has to work.
+test("the commands shown on the pages work in the shell", async ({ page }) => {
+  const run = async (from: string, command: string) => {
+    await page.goto(`${from}?cmd=${encodeURIComponent(command)}`);
+    return page.locator("[data-console-open] pre").last();
+  };
+  await expect(await run("/projects/carinfo", "cat carinfo.md")).toContainText("canadian car research site");
+  await expect(await run("/projects", "ls ../bug-log/")).toContainText("written up");
+  await page.goto("/projects?cmd=" + encodeURIComponent("cd ../bug-log"));
+  await expect(page).toHaveURL(/\/bug-log$/);
+  for (const [arg, lands] of [
+    ["../mizan", /\/projects\/mizan$/],
+    ["..", /\/projects$/],
+    ["../../experience", /\/experience$/],
+    ["../..", /^https?:\/\/[^/]+\/$/],
+  ] as const) {
+    await page.goto("/projects/carinfo?cmd=" + encodeURIComponent(`cd ${arg}`));
+    await expect(page).toHaveURL(lands);
+  }
 });
 
 test("shell output links run commands", async ({ page }) => {
@@ -132,13 +162,13 @@ test("shell output links run commands", async ({ page }) => {
 test("theme green sticks across pages", async ({ page }) => {
   await page.goto("/?cmd=theme%20green");
   await expect(page.locator("html")).toHaveAttribute("data-crt", "green");
-  await page.goto("/work");
+  await page.goto("/projects");
   await expect(page.locator("html")).toHaveAttribute("data-crt", "green");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
 test("Mizan's demo shows a guessed ID reaching nothing", async ({ page }) => {
-  await page.goto("/work/mizan");
+  await page.goto("/projects/mizan");
   const demo = page.locator("[data-owner-demo]");
   const code = demo.locator("[data-owner-code]");
   // Starts on someone else's record, with the owner in the query.
@@ -154,7 +184,7 @@ test("Mizan's demo shows a guessed ID reaching nothing", async ({ page }) => {
 });
 
 test("the refresh guard holds back a drop of more than half, and only that", async ({ page }) => {
-  await page.goto("/work/neighbourhood-today");
+  await page.goto("/projects/neighbourhood-today");
   const demo = page.locator("[data-guard]");
   const verdict = demo.locator("[data-guard-verdict]");
   const rows = demo.locator("[data-guard-rows]");
@@ -174,7 +204,7 @@ test("the refresh guard holds back a drop of more than half, and only that", asy
 });
 
 test("Neighbourhood Today links into the live tools", async ({ page }) => {
-  await page.goto("/work/neighbourhood-today");
+  await page.goto("/projects/neighbourhood-today");
   const links = page.locator("#try").getByRole("link");
   await expect(links).toHaveCount(4);
   for (const path of ["/sort", "/fix", "/build", "/explore"]) {
@@ -184,7 +214,7 @@ test("Neighbourhood Today links into the live tools", async ({ page }) => {
 
 test("each decision has an anchor, and Ctrl+K opens straight to it", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard shortcut");
-  await page.goto("/work/mizan");
+  await page.goto("/projects/mizan");
   await expect(page.locator("#authorization-by-construction-not-by-check")).toBeAttached();
   await page.goto("/");
   await page.keyboard.press("Control+k");
@@ -192,12 +222,12 @@ test("each decision has an anchor, and Ctrl+K opens straight to it", async ({ pa
   await page.keyboard.type("authorization");
   await expect(page.getByRole("option", { name: /Authorization by construction/ })).toBeVisible();
   await page.getByRole("option", { name: /Authorization by construction/ }).click();
-  await expect(page).toHaveURL(/\/work\/mizan#authorization-by-construction-not-by-check/);
+  await expect(page).toHaveURL(/\/projects\/mizan#authorization-by-construction-not-by-check/);
 });
 
 test("project pages say who the author is: contributor on team work", async ({ page }) => {
   const read = async (id: string) => {
-    await page.goto(`/work/${id}`);
+    await page.goto(`/projects/${id}`);
     const raw = await page.locator('script[type="application/ld+json"]').first().textContent();
     return JSON.parse(raw ?? "{}");
   };
@@ -209,20 +239,32 @@ test("project pages say who the author is: contributor on team work", async ({ p
   expect(team.author).toBeUndefined();
 });
 
-test("the Work list shows each project's screenshot without a hover, inside its link", async ({ page }) => {
-  await page.goto("/work");
-  const rows = page.locator(".work-list > li");
+test("the projects list shows each project's screenshot without a hover, inside its link", async ({ page }) => {
+  await page.goto("/projects");
+  const rows = page.locator(".project-list > li");
   await expect(rows).toHaveCount(projects.length);
-  for (const id of ["carinfo", "neighbourhood-today", "timevault", "mizan"]) {
-    const thumb = page.locator(`a.work-row[href="/work/${id}"] img`);
+  for (const { id } of projects) {
+    const thumb = page.locator(`a.project-row[href="/projects/${id}"] img`);
     await thumb.scrollIntoViewIfNeeded();
     await expect(thumb).toBeVisible();
     expect(await thumb.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
   }
 });
 
+test("each finished co-op shows its three strongest points and its stack", async ({ page }) => {
+  await page.goto("/experience");
+  const done = timeline.filter((t) => t.lane === "co-op" && !t.upcoming);
+  expect(done.length).toBeGreaterThan(0);
+  for (const term of done) {
+    const row = page.locator("ol > li", { hasText: term.org });
+    await expect(row.getByText(term.bullets![0])).toBeVisible();
+    await expect(row.getByText(term.bullets![3])).toHaveCount(0);
+    await expect(row.getByRole("list", { name: `Technologies at ${term.org}` }).getByRole("listitem")).toHaveCount(term.stack!.length);
+  }
+});
+
 test("screenshot tabs switch the picture", async ({ page }) => {
-  await page.goto("/work/carinfo");
+  await page.goto("/projects/carinfo");
   const shots = page.locator("[data-shots]");
   await expect(shots.locator("[data-shot='0']")).toBeVisible();
   await shots.getByRole("button", { name: "car page" }).click();
@@ -231,16 +273,18 @@ test("screenshot tabs switch the picture", async ({ page }) => {
   await expect(shots.locator("[data-shot-path]")).toContainText("/car/");
 });
 
-test("g then w goes to the work page", async ({ page, isMobile }) => {
+test("g then p goes to the projects page, and g then w still does", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard shortcut");
-  await page.goto("/experience");
-  await page.keyboard.press("g");
-  await page.keyboard.press("w");
-  await expect(page).toHaveURL(/\/work$/);
+  for (const key of ["p", "w"]) {
+    await page.goto("/experience");
+    await page.keyboard.press("g");
+    await page.keyboard.press(key);
+    await expect(page).toHaveURL(/\/projects$/);
+  }
 });
 
 test("a screenshot opens full size and closes", async ({ page }) => {
-  await page.goto("/work/mizan");
+  await page.goto("/projects/mizan");
   await page.getByRole("button", { name: /^Enlarge:/ }).first().click();
   const dialog = page.locator("[data-zoom-dialog]");
   await expect(dialog).toBeVisible();
@@ -273,14 +317,14 @@ test("diff compares two projects' stacks", async ({ page }) => {
 });
 
 test("the footer shows my local time", async ({ page }) => {
-  await page.goto("/work");
+  await page.goto("/projects");
   await expect(page.locator("[data-local-time]")).toContainText(/\d:\d\d/);
 });
 
 test("the home page is the plain terminal entry", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("navigation", { name: "Site" });
-  for (const name of ["Work", "Experience", "Resume"]) {
+  for (const name of ["Projects", "Experience", "Resume"]) {
     await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
   }
   await expect(page.locator("main")).toContainText("I build and debug production systems");

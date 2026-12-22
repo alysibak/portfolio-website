@@ -1,4 +1,5 @@
 ---
+import StackChips from "./StackChips.astro";
 import { timeline, type Lane, type TimelineEntry } from "../lib/data";
 
 const lanes: { id: Lane; label: string; dot: string; line: string }[] = [
@@ -109,6 +110,18 @@ function splitRole(role: string) {
                 )}
               </p>
               {entry.note && <p class="meta mt-1 leading-relaxed text-muted">{entry.note}</p>}
+              {entry.bullets && (
+                <ul class="mt-2.5 space-y-1.5 text-[0.9375rem] leading-relaxed text-muted">
+                  {entry.bullets.slice(0, 3).map((bullet) => (
+                    <li class="relative pl-4 before:absolute before:left-0 before:text-subtle before:content-['-']">{bullet}</li>
+                  ))}
+                </ul>
+              )}
+              {entry.stack && (
+                <div class="mt-2.5">
+                  <StackChips stack={entry.stack} label={`Technologies at ${entry.org}`} />
+                </div>
+              )}
             </div>
           </li>
         );
