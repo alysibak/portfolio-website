@@ -26,6 +26,7 @@ export const ALLOWED_URLS = [
   "https://github.com/alysibak/ExpressionParser-HeapSort",
   // Code excerpts on project pages link to the exact file.
   "https://github.com/alysibak/carinfo/blob/main/server/scripts/audit-valuation-integrity.mjs",
+  "https://github.com/alysibak/carinfo/blob/main/server/scripts/validate-data.ts",
   "https://github.com/alysibak/timevault/blob/main/src/backend/signin/signin.py",
   "https://github.com/alysibak/mizan/blob/master/src/app/api/assets/%5Bid%5D/route.ts",
 ];

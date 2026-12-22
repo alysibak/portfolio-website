@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { projects, timeline } from "../src/lib/data";
 
-const pages = ["/", "/projects", "/experience", "/resume", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
+const pages = ["/", "/projects", "/experience", "/resume", "/bug-log", "/bug-log/62-cars-wrong-fuel", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
 
 for (const path of pages) {
   test(`${path} renders cleanly`, async ({ page }) => {
@@ -263,6 +263,29 @@ test("each finished co-op shows its three strongest points and its stack", async
   }
 });
 
+test("the bug write-up can be reached from home, the projects page and its project", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "bug.log" }).click();
+  await expect(page).toHaveURL(/\/bug-log$/);
+  for (const from of ["/bug-log", "/projects", "/projects/carinfo"]) {
+    await page.goto(from);
+    await page.getByRole("link", { name: /62 cars with the wrong fuel/ }).click();
+    await expect(page.locator("h1")).toContainText("62 cars with the wrong fuel");
+  }
+  // Shared links show the post's own card, not the home page's.
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/bug-log-62-cars-wrong-fuel\.png$/);
+});
+
+test("Ctrl+K finds the bug write-up", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard shortcut");
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await page.keyboard.type("physics");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/bug-log\/62-cars-wrong-fuel$/);
+});
+
 test("screenshot tabs switch the picture", async ({ page }) => {
   await page.goto("/projects/carinfo");
   const shots = page.locator("[data-shots]");
@@ -324,7 +347,7 @@ test("the footer shows my local time", async ({ page }) => {
 test("the home page is the plain terminal entry", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("navigation", { name: "Site" });
-  for (const name of ["Projects", "Experience", "Resume"]) {
+  for (const name of ["Projects", "Experience", "Resume", "bug.log"]) {
     await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
   }
   await expect(page.locator("main")).toContainText("I build and debug production systems");

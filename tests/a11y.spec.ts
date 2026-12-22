@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 // Automated accessibility checks (contrast, labels, landmarks, ARIA) on every
 // page, in each theme. Catches regressions, not everything a person would.
-const pages = ["/", "/projects", "/experience", "/resume", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
+const pages = ["/", "/projects", "/experience", "/resume", "/bug-log", "/bug-log/62-cars-wrong-fuel", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
 const themes = ["light", "dark", "green", "amber"] as const;
 
 for (const theme of themes) {
