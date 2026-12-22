@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { projects, timeline } from "../src/lib/data";
 
 const pages = ["/", "/projects", "/experience", "/resume", "/bug-log", "/bug-log/62-cars-wrong-fuel", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
@@ -249,6 +249,48 @@ test("the projects list shows each project's screenshot without a hover, inside 
     await expect(thumb).toBeVisible();
     expect(await thumb.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
   }
+});
+
+/** How far down its page a project's picture has scrolled, in pixels. */
+const scrolled = (page: Page, id: string) =>
+  page.locator(`a.project-row[href="/projects/${id}"] img`).evaluate((el) => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m42));
+
+test("pointing at a project scrolls its picture through the page, and leaving puts it back", async ({ page, isMobile }) => {
+  test.skip(isMobile, "needs a pointer");
+  await page.goto("/projects");
+  expect(await scrolled(page, "carinfo")).toBe(0);
+  await page.locator('a.project-row[href="/projects/carinfo"]').hover();
+  await expect.poll(() => scrolled(page, "carinfo")).toBeGreaterThan(40);
+  // Only the one pointed at moves.
+  expect(await scrolled(page, "mizan")).toBe(0);
+  await page.mouse.move(0, 0);
+  await expect.poll(() => scrolled(page, "carinfo")).toBe(0);
+});
+
+test("on a phone, a project's picture scrolls as it goes by", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "a touch screen has no hover");
+  await page.goto("/projects");
+  const picture = page.locator('a.project-row[href="/projects/neighbourhood-today"] .project-thumb');
+  const at = async (share: number) => {
+    // Put the picture's middle at a share of the window's height, then read it.
+    await picture.evaluate((el, s) => {
+      const box = el.getBoundingClientRect();
+      window.scrollBy({ top: box.top + box.height / 2 - window.innerHeight * s, behavior: "instant" });
+    }, share);
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    return scrolled(page, "neighbourhood-today");
+  };
+  const low = await at(0.8);
+  const high = await at(0.25);
+  expect(high).toBeGreaterThan(low + 40);
+});
+
+test("the pictures stay still for anyone who asked for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/projects");
+  await page.locator('a.project-row[href="/projects/carinfo"]').hover();
+  await page.waitForTimeout(600);
+  expect(await scrolled(page, "carinfo")).toBe(0);
 });
 
 test("each finished co-op shows its three strongest points and its stack", async ({ page }) => {

@@ -11,8 +11,17 @@ const posts = await publishedPosts();
 const count = countWord(projects.length);
 const description = `${count[0].toUpperCase()}${count.slice(1)} projects, each with the problem, the constraints, the decisions and what they cost, and the outcome.`;
 
-// A plain list. Each project's first screenshot sits beside it, or under it on
-// phones, so nothing waits behind a hover.
+// A plain list. Each project's picture sits beside it, or under it on phones, so
+// nothing waits behind a hover. Most are one tall page seen through a 16:10
+// window: pointing at the project scrolls it (the CSS is by .project-thumb).
+const WINDOW = 10 / 16;
+/** How far a page has to travel to show its last part, and how long that takes at an even pace. */
+function scroll(page: ImageMetadata) {
+  const height = page.height / page.width;
+  const travel = height - WINDOW;
+  const seconds = Math.min(6, Math.max(1.5, travel / 0.25));
+  return `--travel:${((-100 * travel) / height).toFixed(2)}%;--pace:${seconds.toFixed(1)}s`;
+}
 ---
 
 <Base
@@ -28,7 +37,8 @@ const description = `${count[0].toUpperCase()}${count.slice(1)} projects, each w
   <ol class="project-list mt-14" aria-label="Projects">
     {
       projects.map((project, i) => {
-        const shot = projectShots[project.id]?.shots[0];
+        const shots = projectShots[project.id];
+        const page = shots?.page;
         return (
           <li>
             <a href={`/projects/${project.id}`} class="project-row group">
@@ -45,16 +55,18 @@ const description = `${count[0].toUpperCase()}${count.slice(1)} projects, each w
                   {project.award && <> · {project.award.split(", ")[0]}</>}
                 </span>
               </span>
-              {shot && (
-                <Picture
-                  src={shot.src}
-                  alt=""
-                  widths={[480, 768]}
-                  sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 11rem, calc(100vw - 3rem)"
-                  formats={["avif", "webp"]}
-                  loading={i < 2 ? "eager" : "lazy"}
-                  class="project-thumb block h-auto w-full rounded-sm border border-border"
-                />
+              {shots && (
+                <span class="project-thumb" style={page && scroll(page)} data-scrolls={page && ""}>
+                  <Picture
+                    src={page ?? shots.shots[0].src}
+                    alt=""
+                    widths={[480, 768]}
+                    sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 11rem, calc(100vw - 3rem)"
+                    formats={["avif", "webp"]}
+                    loading={i < 2 ? "eager" : "lazy"}
+                    class="block h-auto w-full"
+                  />
+                </span>
               )}
             </a>
           </li>

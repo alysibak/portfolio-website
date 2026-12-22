@@ -1,5 +1,9 @@
 import type { ImageMetadata } from "astro";
 import bystanderHome from "../assets/shots/bystander-home.webp";
+import carinfoPage from "../assets/shots/carinfo-page.webp";
+import mizanPage from "../assets/shots/mizan-page.webp";
+import neighbourhoodPage from "../assets/shots/neighbourhood-page.webp";
+import timevaultPage from "../assets/shots/timevault-page.webp";
 import carinfoHome from "../assets/shots/carinfo-home.webp";
 import carinfoCar from "../assets/shots/carinfo-car.webp";
 import mizanHome from "../assets/shots/mizan-home.webp";
@@ -27,6 +31,11 @@ export interface ProjectShots {
   shots: Shot[];
   /** The file in src/assets/shots/ used in link previews (the first shot). */
   preview: string;
+  /**
+   * The first shot's page, or a long stretch of it, in one tall picture. The
+   * projects list scrolls through it. Left out when the app fits on one screen.
+   */
+  page?: ImageMetadata;
   /** Said under the screenshots when they show someone else's work. */
   note?: string;
 }
@@ -34,6 +43,7 @@ export interface ProjectShots {
 export const projectShots: Record<string, ProjectShots> = {
   carinfo: {
     preview: "carinfo-home.webp",
+    page: carinfoPage,
     shots: [
       {
         src: carinfoHome,
@@ -51,6 +61,7 @@ export const projectShots: Record<string, ProjectShots> = {
   },
   "neighbourhood-today": {
     preview: "neighbourhood-home.webp",
+    page: neighbourhoodPage,
     shots: [
       {
         src: neighbourhoodHome,
@@ -74,6 +85,7 @@ export const projectShots: Record<string, ProjectShots> = {
   },
   mizan: {
     preview: "mizan-home.webp",
+    page: mizanPage,
     shots: [
       {
         src: mizanHome,
@@ -102,6 +114,7 @@ export const projectShots: Record<string, ProjectShots> = {
   },
   timevault: {
     preview: "timevault-trends.webp",
+    page: timevaultPage,
     shots: [
       {
         src: timevaultTrends,

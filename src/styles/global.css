@@ -939,9 +939,6 @@ button.shell-kbd {
   }
 }
 
-/* Work: a plain index. On wide screens the preview sits in the right margin,
-   beside the list and aligned with the text column; phones get a picture
-   under each project instead. */
 /* The projects list keeps the page's left edge. On wide screens it runs a little past
    the text column on the right, to give the screenshots room. */
 .project-list {
@@ -953,7 +950,50 @@ button.shell-kbd {
 }
 
 .project-thumb {
-  @apply transition-colors;
+  @apply block overflow-hidden rounded-sm border border-border transition-colors;
+  aspect-ratio: 16 / 10;
+}
+
+/* A picture of a whole page scrolls through it: while its project is pointed at
+   or has keyboard focus, and on a touch screen as it passes up the window, at
+   whatever speed the reader scrolls. Browsers without scroll timelines leave it
+   at the top. Nothing moves for anyone who asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-scrolls] img {
+    transition: transform 0.9s ease-out;
+  }
+
+  .project-row:focus-visible [data-scrolls] img {
+    transform: translateY(var(--travel));
+    transition: transform var(--pace) cubic-bezier(0.35, 0, 0.5, 1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .project-row:hover [data-scrolls] img {
+    transform: translateY(var(--travel));
+    transition: transform var(--pace) cubic-bezier(0.35, 0, 0.5, 1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: none) {
+  @supports (animation-timeline: view()) {
+    [data-scrolls] {
+      view-timeline: --thumb block;
+    }
+
+    [data-scrolls] img {
+      animation: scroll-through linear both;
+      animation-timeline: --thumb;
+      animation-range: contain 15% contain 85%;
+    }
+  }
+}
+
+@keyframes scroll-through {
+  to {
+    transform: translateY(var(--travel));
+  }
 }
 
 .project-row:hover .project-thumb {

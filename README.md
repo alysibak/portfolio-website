@@ -77,8 +77,10 @@ must be on the allowlist like any other link. Every decision gets an anchor
 
 Screenshots are taken from each app running locally on its seeded or public
 data, saved as WebP in `src/assets/shots/`, and listed in `src/lib/shots.ts`.
-Astro resizes them at build. The first one also sits beside the project on the
-Projects page and in its link preview. A project without any shows none.
+Astro resizes them at build. The first one is also in the project's link preview.
+The Projects page uses `page`, one tall picture of that page, and scrolls through
+it when the project is pointed at (or, on a phone, as it goes by). An app that
+fits on one screen has no `page` and shows its first screenshot, still.
 
 ## Bug write-ups
 
