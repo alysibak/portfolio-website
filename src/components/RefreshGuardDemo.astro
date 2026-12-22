@@ -1,7 +1,7 @@
 ---
 // Neighbourhood Today's refresh guard, as one slider. The layer is made up; the
-// rule is the real one: an update that drops more than half of a layer's rows
-// is thrown out, and the site keeps yesterday's data.
+// rule is the real one (MAX_DROP in the project's refresh.py): a layer that loses
+// more than half its rows keeps yesterday's copy, and the other layers go live.
 const YESTERDAY = 1000;
 const MAX = 1200;
 ---
@@ -40,19 +40,19 @@ const MAX = 1200;
         const today = Number(input.value);
         const change = Math.round(((today - yesterday) / yesterday) * 100);
         // "More than half" of the rows gone: exactly half is still fine.
-        const thrownOut = today < yesterday / 2;
+        const heldBack = today < yesterday / 2;
         demo.querySelector("[data-guard-count]")!.textContent = today.toLocaleString("en-US");
         const fill = demo.querySelector<HTMLElement>("[data-guard-fill]")!;
         fill.style.width = `${(today / max) * 100}%`;
-        fill.classList.toggle("bg-bad", thrownOut);
-        fill.classList.toggle("bg-good", !thrownOut);
+        fill.classList.toggle("bg-bad", heldBack);
+        fill.classList.toggle("bg-good", !heldBack);
         const verdict = demo.querySelector<HTMLElement>("[data-guard-verdict]")!;
-        verdict.textContent = thrownOut ? "Thrown out" : "Published";
-        verdict.classList.toggle("text-bad", thrownOut);
-        verdict.classList.toggle("text-good", !thrownOut);
+        verdict.textContent = heldBack ? "Held back" : "Published";
+        verdict.classList.toggle("text-bad", heldBack);
+        verdict.classList.toggle("text-good", !heldBack);
         const delta = change === 0 ? "unchanged" : change < 0 ? `down ${-change}%` : `up ${change}%`;
-        demo.querySelector("[data-guard-why]")!.textContent = thrownOut
-          ? `${today.toLocaleString("en-US")} rows is ${delta} from yesterday: more than half gone, so the site keeps yesterday's data.`
+        demo.querySelector("[data-guard-why]")!.textContent = heldBack
+          ? `${today.toLocaleString("en-US")} rows is ${delta} from yesterday: more than half gone, so this layer keeps yesterday's copy and the others still go live.`
           : `${today.toLocaleString("en-US")} rows is ${delta} from yesterday: within the limit, so it goes to main and the site redeploys.`;
       };
       input.addEventListener("input", render);

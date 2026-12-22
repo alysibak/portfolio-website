@@ -153,7 +153,7 @@ test("Mizan's demo shows a guessed ID reaching nothing", async ({ page }) => {
   await expect(demo.locator("[data-owner-why]")).toContainText("One row matched");
 });
 
-test("the refresh guard throws out a drop of more than half, and only that", async ({ page }) => {
+test("the refresh guard holds back a drop of more than half, and only that", async ({ page }) => {
   await page.goto("/work/neighbourhood-today");
   const demo = page.locator("[data-guard]");
   const verdict = demo.locator("[data-guard-verdict]");
@@ -164,9 +164,9 @@ test("the refresh guard throws out a drop of more than half, and only that", asy
       el.dispatchEvent(new Event("input", { bubbles: true }));
     }, n);
   };
-  await expect(verdict).toHaveText("Thrown out"); // starts on the interesting case
+  await expect(verdict).toHaveText("Held back"); // starts on the interesting case
   await set(490);
-  await expect(verdict).toHaveText("Thrown out");
+  await expect(verdict).toHaveText("Held back");
   await set(500); // exactly half is not "more than half"
   await expect(verdict).toHaveText("Published");
   await set(1150);

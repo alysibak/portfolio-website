@@ -168,17 +168,18 @@ export function countWord(n: number): string {
 }
 
 /**
- * Vehicle versions in CarInfo (year, trim and engine each count), rounded as the
- * project's own write-up rounds it. One number, so the copy below can't disagree.
+ * Vehicle versions in CarInfo (year, trim and engine each count). A floor, always
+ * written as "over", so the weekly data refresh can't make it wrong: the app loaded
+ * 37,243 on 2026-12-22. One number, so the copy below can't disagree.
  */
-const CARINFO_VERSIONS = 36_900;
+const CARINFO_VERSIONS = 37_000;
 const carinfoVersions = CARINFO_VERSIONS.toLocaleString("en-US");
 
 export const projects: Project[] = [
   {
     id: "carinfo",
     title: "CarInfo",
-    tagline: `Canadian car research site over about ${carinfoVersions} vehicle versions, with a source shown beside every key figure.`,
+    tagline: `Canadian car research site covering over ${carinfoVersions} vehicle versions, with a source shown beside every key figure.`,
     year: "2024–",
     role: "solo",
     context: "Personal project. Live and open source.",
@@ -223,7 +224,7 @@ export const projects: Project[] = [
       label: "car discovery and comparison platform",
       stack: ["React", "TypeScript", "Express", "PostgreSQL"],
       bullets: [
-        `Built a full-stack car research platform over about ${carinfoVersions} vehicle versions, with plain-language search`,
+        `Built a full-stack car research platform covering over ${carinfoVersions} vehicle versions, with plain-language search`,
         "Fixed import bugs skewing values, restoring 7,547 listings; values within 25% of 74 Canadian references",
       ],
     },
@@ -281,10 +282,10 @@ const withDisp = shortRange.filter(
             "A scheduled job downloads the government files, keeps the raw downloads on a separate branch, builds the site's data files and checks them. It commits to main, which redeploys the site, only if the checks pass.",
         },
       ],
-      outcome: `Live and open source. About ${carinfoVersions} vehicle versions across 92 makes after restoring 7,547 listings the importer had dropped. Every push runs lint, typecheck, over 1,500 unit tests, browser tests of the real flows (VIN, ad check, garage, accounts, accessibility), a build with a 102 KB first-load budget and a dependency audit. English and French, with a build that fails on any missing French, and no WCAG 2.2 AA violations on the main pages.`,
+      outcome: `Live and open source. Over ${carinfoVersions} vehicle versions across 92 makes after restoring 7,547 listings the importer had dropped. Every push runs lint, typecheck, over 1,500 unit tests, browser tests of the real flows (VIN, ad check, garage, accounts, accessibility), a build with a 102 KB first-load budget and a dependency audit. English and French, with a build that fails on any missing French, and no WCAG 2.2 AA violations on the main pages.`,
     },
     catOutput: `carinfo, 2024-present
-canadian car research site over about ${carinfoVersions}
+canadian car research site covering over ${carinfoVersions}
 vehicle versions, with a source shown beside every key
 figure. solo. live and open source.
 
@@ -321,6 +322,7 @@ figure. solo. live and open source.
     id: "neighbourhood-today",
     title: "Neighbourhood Today",
     tagline: "Free site that turns six Canadian cities' open data into everyday answers about a place.",
+    year: "2026",
     role: "solo",
     context: "Personal project. Live.",
     links: [{ label: "Live", href: "https://311-psi.vercel.app" }],
@@ -344,13 +346,13 @@ figure. solo. live and open source.
         { label: "Followed places, in the browser", owned: true },
       ],
     },
-    stack: ["Python", "Next.js", "GitHub Actions", "Vercel"],
+    stack: ["Python", "GeoPandas", "DuckDB", "Polars", "Next.js", "TypeScript", "MapLibre", "deck.gl", "GitHub Actions", "Vercel"],
     resume: {
       label: "open-data site for six cities",
-      stack: ["Python", "Next.js", "GitHub Actions"],
+      stack: ["Python", "GeoPandas", "Next.js", "TypeScript", "GitHub Actions"],
       bullets: [
         "Built a free site that turns six Canadian cities' open data into answers about a place",
-        "Wrote the Python pipeline and daily refresh, discarding any update that drops over half a layer's rows",
+        "Wrote the Python pipeline and daily refresh, holding back any layer that loses over half its rows",
       ],
     },
     caseStudy: {
@@ -369,10 +371,10 @@ figure. solo. live and open source.
           tradeoff: "Anything that isn't live is only as fresh as its last scheduled run.",
         },
         {
-          title: "Throw out a bad refresh instead of publishing it",
+          title: "Hold back a bad refresh instead of publishing it",
           reasoning:
-            "The map layers refresh every morning. Any day's update that drops more than half of a layer's rows is discarded, and a good one goes to main and redeploys the site.",
-          tradeoff: "A real drop of more than half is discarded too.",
+            "The map layers refresh every morning. A layer that loses more than half its rows overnight keeps its live copy while the others still go live, so one bad source can't empty a layer or freeze the whole map.",
+          tradeoff: "A real drop of more than half is held back too.",
         },
         {
           title: "Search addresses in the browser",
@@ -391,7 +393,7 @@ figure. solo. live and open source.
       outcome:
         "Live. Six cities, seven tools, about 50 map layers and a yearly profile for each of Toronto's 158 neighbourhoods, kept current by scheduled jobs. Unit, browser and data-pipeline tests run on every change, and a daily site check keeps an issue open while anything is wrong.",
     },
-    catOutput: `neighbourhood today
+    catOutput: `neighbourhood today, 2026
 free site that turns six canadian cities' open data into
 everyday answers about a place. solo. live.
 
@@ -402,8 +404,8 @@ everyday answers about a place. solo. live.
   decisions answers are built ahead of time. the server only
             relays live feeds, cached 15 seconds to 10
             minutes.
-            a refresh that drops more than half of a layer's
-            rows is thrown out, not published.
+            a layer that loses more than half its rows
+            overnight keeps its live copy; the rest go live.
             address search runs in the browser: typing asks
             for a file of streets, never for the address.
             every by-law option names its section; where a
@@ -512,7 +514,7 @@ emergency response assistant built in 36 hours. team of 4.
     id: "timevault",
     title: "TimeVault",
     tagline: "Records platform over 57,000+ WWI military records.",
-    year: "2025",
+    year: "2026",
     role: "team",
     teamSize: 8,
     ownership:
@@ -578,7 +580,7 @@ if user[3] != 'admin':
         },
       ],
     },
-    catOutput: `timevault, 2025
+    catOutput: `timevault, 2026
 records platform over 57,000+ ww1 military records.
 8-person agile course team.
 
@@ -665,7 +667,7 @@ if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });`,
         {
           title: "Authorization by construction, not by check",
           reasoning:
-            "Every update and delete matches on both record ID and owner ID, so a guessed UUID cannot reach another account. Not a middleware guard a future handler might forget: it is in the query itself. Cross-account access is one of the most common bugs in multi-tenant apps, and this design rules it out.",
+            "Every update and delete on a person's own records matches on both record ID and owner ID, so a guessed UUID cannot reach another account. Not a middleware guard a future handler might forget: it is in the query itself. Cross-account access is one of the most common bugs in multi-tenant apps, and this keeps it away from those records.",
           tradeoff:
             "More verbose queries, and no single place to audit the policy.",
         },
@@ -684,7 +686,8 @@ if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });`,
         {
           title: "Lock the phone's copy before it syncs",
           reasoning:
-            "What a visitor types without an account stays in their own browser. My zakat keeps one person's zakat year on the phone and moves to a new phone with an 8-character code. The copy is locked on the phone before it is sent, so the server can't read it.",
+            "What a visitor types without an account stays in their own browser. My zakat keeps one person's zakat year on the phone and moves to a new phone with an 8-character code. The copy is encrypted on the phone with a key made from that code, so the server holds only ciphertext and never sees the code.",
+          tradeoff: "A code short enough to read aloud is weaker than a real key, so a copy waits 30 minutes at most and can be fetched once.",
         },
         {
           title: "Design for people who find phones hard",
@@ -700,7 +703,7 @@ if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });`,
         },
       ],
       outcome:
-        "Live and open source under AGPL-3.0. The engine is testable without a database, and the authorization model has no reachable cross-account path. Over 500 unit tests, browser tests of a full zakat year on phone and desktop, and an accessibility check in light and dark mode run on every push, and a monitor checks the live site every two hours.",
+        "Live and open source under AGPL-3.0. The engine is testable without a database, and a guessed ID can't reach another account's records. Over 500 unit tests, browser tests of a full zakat year on phone and desktop, and an accessibility check in light and dark mode run on every push, and a monitor checks the live site every two hours.",
     },
     catOutput: `mizan, 2026
 free zakat calculator and yearly tracker, with a pure
@@ -717,22 +720,24 @@ live and open source (agpl-3.0).
   decisions pure calculation core with zero i/o, covered by
             vitest.
             authorization by construction: every update and
-            delete matches on record id AND owner id, so a
-            guessed uuid cannot reach another account.
+            delete on a person's own records matches on
+            record id AND owner id, so a guessed uuid cannot
+            reach another account.
             sessions hashed at rest (bcrypt + sha-256).
             no expiring dependencies: it replaces
             pocketchange, which died when a paid trial ended.
-            the phone's copy is locked before it syncs, so
-            the server can't read it.
+            the phone's copy is encrypted before it syncs; the
+            server holds only ciphertext, 30 minutes at most.
             designed for people who find phones hard; public
             pages in eight languages.
             three-layer split.
 
-  outcome   engine testable without a database. no reachable
-            cross-account path. over 500 unit tests.
+  outcome   engine testable without a database. a guessed id
+            can't reach another account's records. over 500
+            unit tests.
 
   note      cross-account access is one of the most common
-            bugs in multi-tenant apps. this design rules it out.
+            bugs in multi-tenant apps.
 
   -> mizan-sandy-eight.vercel.app
   -> github.com/alysibak/mizan`,
@@ -765,7 +770,7 @@ export const principles = [
   },
   {
     rule: "Put authorization in the query.",
-    proof: "Every update matches the record and its owner, so a guessed ID reaches nothing.",
+    proof: "Every change to a person's records matches the record and its owner, so a guessed ID reaches nothing.",
     project: "mizan",
   },
   {
@@ -777,7 +782,7 @@ export const principles = [
 
 /** Numbers from projects and teaching only. Employer work stays vague. */
 export const highlights: Stat[] = [
-  { value: CARINFO_VERSIONS, label: "vehicle versions in CarInfo" },
+  { value: CARINFO_VERSIONS, suffix: "+", label: "vehicle versions in CarInfo" },
   { value: 419, label: "misclassified hybrids caught" },
   { value: 57000, suffix: "+", label: "WWI records in TimeVault" },
   { value: 250, suffix: "+", label: "students supported as a TA" },
