@@ -50,8 +50,15 @@ account has two-step sign-in. Anyone who got into your Google account could then
 wipe your password and your code without ever knowing the code. So that case
 asks for the code first, and changes nothing.
 
+## The accounts it missed
+
+The fix ran at the moment of linking, so an account linked before it would have
+kept its old password. Closing that took a second change, three weeks later.
+Links now carry a date, and one with a password but no date is claimed the next
+time its owner signs in with Google.
+
 ## What stayed
 
-The decision is [one small function](https://github.com/alysibak/mizan/blob/master/src/lib/google.ts)
-with a test for each answer: link, claim, code or refuse. Google sign-in is
-optional and switched off on the live site, so the code is the place to see it.
+Each decision is [a small function](https://github.com/alysibak/mizan/blob/master/src/lib/google.ts)
+with a test for every answer it can give. Google sign-in is optional and switched
+off on the live site, so the code is the place to see it.
