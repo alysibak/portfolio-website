@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { projects, timeline } from "../src/lib/data";
 
-const pages = ["/", "/projects", "/experience", "/resume", "/bug-log", "/bug-log/62-cars-wrong-fuel", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
+const pages = ["/", "/projects", "/experience", "/resume", "/bug-log", "/bug-log/62-cars-wrong-fuel", "/bug-log/one-account-two-owners", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
 
 for (const path of pages) {
   test(`${path} renders cleanly`, async ({ page }) => {
@@ -306,18 +306,24 @@ test("each finished co-op shows its three strongest points and its stack", async
   }
 });
 
-test("the bug write-up can be reached from home, the projects page and its project", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "bug.log" }).click();
-  await expect(page).toHaveURL(/\/bug-log$/);
-  for (const from of ["/bug-log", "/projects", "/projects/carinfo"]) {
-    await page.goto(from);
-    await page.getByRole("link", { name: /62 cars with the wrong fuel/ }).click();
-    await expect(page.locator("h1")).toContainText("62 cars with the wrong fuel");
-  }
-  // Shared links show the post's own card, not the home page's.
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/bug-log-62-cars-wrong-fuel\.png$/);
-});
+const writeUps = [
+  { title: "62 cars with the wrong fuel", file: "62-cars-wrong-fuel", project: "carinfo" },
+  { title: "One account, two owners", file: "one-account-two-owners", project: "mizan" },
+];
+for (const { title, file, project } of writeUps) {
+  test(`"${title}" can be reached from home, the projects page and its project`, async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "bug.log" }).click();
+    await expect(page).toHaveURL(/\/bug-log$/);
+    for (const from of ["/bug-log", "/projects", `/projects/${project}`]) {
+      await page.goto(from);
+      await page.getByRole("link", { name: title }).click();
+      await expect(page.locator("h1")).toContainText(title);
+    }
+    // Shared links show the post's own card, not the home page's.
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", new RegExp(`/og/bug-log-${file}\\.png$`));
+  });
+}
 
 test("Ctrl+K finds the bug write-up", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard shortcut");
