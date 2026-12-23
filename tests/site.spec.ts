@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { projects, timeline } from "../src/lib/data";
 
-const pages = ["/", "/projects", "/experience", "/resume", "/bug-log", "/bug-log/62-cars-wrong-fuel", "/bug-log/one-account-two-owners", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
+const pages = ["/", "/projects", "/experience", "/resume", "/bug-log", "/bug-log/62-cars-wrong-fuel", "/bug-log/one-account-two-owners", "/bug-log/twice-the-bus-stops", "/projects/carinfo", "/projects/neighbourhood-today", "/projects/bystander", "/projects/timevault", "/projects/mizan"];
 
 for (const path of pages) {
   test(`${path} renders cleanly`, async ({ page }) => {
@@ -309,6 +309,7 @@ test("each finished co-op shows its three strongest points and its stack", async
 const writeUps = [
   { title: "62 cars with the wrong fuel", file: "62-cars-wrong-fuel", project: "carinfo" },
   { title: "One account, two owners", file: "one-account-two-owners", project: "mizan" },
+  { title: "Twice the bus stops", file: "twice-the-bus-stops", project: "neighbourhood-today" },
 ];
 for (const { title, file, project } of writeUps) {
   test(`"${title}" can be reached from home, the projects page and its project`, async ({ page }) => {

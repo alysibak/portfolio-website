@@ -12,7 +12,7 @@ const bugLog = defineCollection({
     summary: z.string(),
     date: z.coerce.date(),
     /** Must be a personal project id: employer work stays vague. */
-    project: z.enum(["carinfo", "bystander", "timevault", "mizan"]),
+    project: z.enum(["carinfo", "neighbourhood-today", "timevault", "mizan", "bystander"]),
     draft: z.boolean().default(true),
   }),
 });
