@@ -1048,7 +1048,11 @@ button.shell-kbd {
     }
 
     [data-scrolls] img {
-      animation: scroll-through linear both;
+      /* Written out, not as one "animation": the minifier folds the timeline into
+         that shorthand, which browsers then drop, and the picture stops moving. */
+      animation-name: scroll-through;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --thumb;
       /* Not before it is a third of the way up, so the first picture on the page
          is still at its top when the page opens. */
