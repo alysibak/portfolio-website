@@ -325,6 +325,21 @@ for (const { title, file, project } of writeUps) {
   });
 }
 
+test("the sign-in model shows the hole, and the fix that closes it", async ({ page }) => {
+  await page.goto("/bug-log/one-account-two-owners");
+  const model = page.locator("[data-takeover]");
+  const people = model.getByRole("list", { name: "Who can open the account" }).getByRole("listitem");
+  await expect(people).toHaveText(["stranger"]);
+  await model.getByRole("button", { name: "continue with google" }).click();
+  await expect(people).toHaveText(["stranger", "you"]);
+  await expect(model.getByText("works", { exact: true })).toHaveCount(4);
+  await model.locator("label", { hasText: "The fix" }).click();
+  await expect(model.getByText("dead", { exact: true })).toHaveCount(4);
+  await expect(people).toHaveText(["you"]);
+  await model.getByRole("button", { name: "start over" }).click();
+  await expect(people).toHaveText(["stranger"]);
+});
+
 test("Ctrl+K finds the bug write-up", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard shortcut");
   await page.goto("/");

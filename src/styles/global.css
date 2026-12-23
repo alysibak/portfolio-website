@@ -433,6 +433,71 @@ button.shell-kbd {
   @apply opacity-40;
 }
 
+/* The Google sign-in model: each of the stranger's ways in is struck out in turn. */
+.takeover-name {
+  @apply relative;
+}
+
+.takeover-name::after {
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  @apply absolute inset-x-0 top-[55%] h-px bg-current;
+}
+
+.takeover-way,
+.takeover-works,
+.takeover-name::after {
+  transition:
+    color 0.2s ease,
+    transform 0.25s ease;
+}
+
+.takeover[data-state="open"] .takeover-works {
+  @apply text-bad;
+}
+
+.takeover[data-state="closed"] .takeover-way {
+  @apply text-subtle;
+}
+
+.takeover[data-state="closed"] .takeover-works {
+  @apply text-good;
+}
+
+.takeover[data-state="closed"] .takeover-name::after {
+  transform: scaleX(1);
+}
+
+.takeover[data-state="closed"] :is(.takeover-way, .takeover-works, .takeover-name::after) {
+  transition-delay: calc(var(--i) * 160ms);
+}
+
+/* Every line sits in one cell, so the box is as tall as the longest from the start. */
+.takeover-why {
+  @apply grid;
+}
+
+.takeover-why > * {
+  grid-area: 1 / 1;
+}
+
+.takeover-person {
+  @apply rounded-sm border border-border px-2 py-0.5 text-ink;
+}
+
+.takeover-person[hidden] {
+  @apply hidden;
+}
+
+.takeover:not([data-state="before"]) .takeover-person[data-takeover-person="stranger"] {
+  @apply border-bad text-bad;
+}
+
+.takeover[data-state="closed"] .takeover-person[data-takeover-person="you"] {
+  @apply border-good text-good;
+}
+
 .bug-replay.is-stepping .replay-controls {
   display: flex;
 }

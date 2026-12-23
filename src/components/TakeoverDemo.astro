@@ -1,0 +1,104 @@
+---
+// The Google sign-in hole, played out. Both outcomes are the real ones: the old
+// code linked any matching address, the new one claims an address nobody ever
+// confirmed (existingAccountStep in Mizan). Nothing here signs anyone in.
+const waysIn = ["password", "open session", "recovery code", "calendar link"];
+const why = {
+  before: "The account is empty, so there's nothing for the stranger to see yet.",
+  open: "The address matched, so Mizan linked you to the stranger's account. You write down your savings, and all four ways in still work.",
+  closed: "Nobody ever confirmed the address, so Google settles whose account it is. All four ways in stop working before you write anything down.",
+};
+---
+
+<figure
+  class="takeover rounded-md border border-border bg-paper p-4"
+  data-takeover
+  data-state="before"
+  data-why={JSON.stringify(why)}
+>
+  <figcaption class="meta text-muted">
+    A stranger signed up with your email first and set up four ways in. You're the real owner: sign in, then flip
+    the fix and compare. It's a model, so nothing is sent anywhere.
+  </figcaption>
+
+  <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3" data-takeover-controls hidden>
+    <button type="button" class="bracketed meta min-w-[23ch] text-left text-accent transition-colors hover:text-ink" data-takeover-go>continue with google</button>
+    <label class="switch-row">
+      <input type="checkbox" class="switch-input" data-takeover-fix />
+      <span class="switch-track" aria-hidden="true"></span>
+      The fix
+    </label>
+  </div>
+
+  <div class="mt-5 grid gap-x-10 gap-y-5 font-mono text-[0.8125rem] sm:grid-cols-2">
+    <div>
+      <p class="text-subtle" id="takeover-ways">The stranger's ways in</p>
+      <ul class="mt-2 space-y-1.5" aria-labelledby="takeover-ways">
+        {
+          waysIn.map((way, i) => (
+            <li class="takeover-way flex justify-between gap-4" style={`--i: ${i}`}>
+              <span class="takeover-name">{way}</span>
+              <span class="takeover-works" data-takeover-works>works</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div>
+      <p class="text-subtle" id="takeover-who">Who can open the account</p>
+      <ul class="mt-2.5 flex flex-wrap gap-2" aria-labelledby="takeover-who">
+        <li class="takeover-person" data-takeover-person="stranger">stranger</li>
+        <li class="takeover-person" data-takeover-person="you" hidden>you</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="takeover-why mt-5 text-[0.9375rem] leading-relaxed text-muted">
+    <p aria-live="polite" data-takeover-why>{why.before}</p>
+    {Object.values(why).map((text) => <p class="invisible" aria-hidden="true">{text}</p>)}
+  </div>
+</figure>
+
+<script>
+  function setUp() {
+    document.querySelectorAll<HTMLElement>("[data-takeover]").forEach((demo) => {
+      const go = demo.querySelector<HTMLButtonElement>("[data-takeover-go]")!;
+      const fix = demo.querySelector<HTMLInputElement>("[data-takeover-fix]")!;
+      const works = [...demo.querySelectorAll<HTMLElement>("[data-takeover-works]")];
+      const stranger = demo.querySelector<HTMLElement>('[data-takeover-person="stranger"]')!;
+      const you = demo.querySelector<HTMLElement>('[data-takeover-person="you"]')!;
+      const why: Record<string, string> = JSON.parse(demo.dataset.why!);
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      let signedIn = false;
+      let timers: number[] = [];
+
+      const render = () => {
+        const state = !signedIn ? "before" : fix.checked ? "closed" : "open";
+        demo.dataset.state = state;
+        go.textContent = signedIn ? "start over" : "continue with google";
+        demo.querySelector("[data-takeover-why]")!.textContent = why[state];
+        you.hidden = !signedIn;
+        timers.forEach(clearTimeout);
+        timers = [];
+        const closed = state === "closed";
+        // With the fix, the ways in go one after another, in step with the line
+        // drawn through each, and then the stranger is out.
+        const steps = [
+          ...works.map((el) => () => (el.textContent = closed ? "dead" : "works")),
+          () => (stranger.hidden = closed),
+        ];
+        if (!closed || still.matches) steps.forEach((step) => step());
+        else timers = steps.map((step, i) => window.setTimeout(step, 160 * i + 120));
+      };
+
+      go.addEventListener("click", () => {
+        signedIn = !signedIn;
+        render();
+      });
+      fix.addEventListener("change", render);
+      demo.querySelector<HTMLElement>("[data-takeover-controls]")!.hidden = false;
+      render();
+    });
+  }
+  document.addEventListener("astro:page-load", setUp);
+</script>
